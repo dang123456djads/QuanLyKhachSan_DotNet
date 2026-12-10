@@ -40,7 +40,6 @@ namespace QuanLyKhachSan.Forms
             cboLocQuocTich = new ComboBox();
             cboSapXep = new ComboBox();
             btnTim = new Button();
-            btnXuatExcel = new Button();
             dgvKhachHang = new DataGridView();
             grpThongTin.SuspendLayout();
             pnlTimKiem.SuspendLayout();
@@ -82,7 +81,7 @@ namespace QuanLyKhachSan.Forms
             lblHoTen.AutoSize = true;
             lblHoTen.Location = new Point(20, 35);
             lblHoTen.Name = "lblHoTen";
-            lblHoTen.Text = "Họ tên (*):";
+            lblHoTen.Text = "Họ tên:";
             //
             // txtHoTen
             //
@@ -97,7 +96,7 @@ namespace QuanLyKhachSan.Forms
             lblCCCD.AutoSize = true;
             lblCCCD.Location = new Point(20, 75);
             lblCCCD.Name = "lblCCCD";
-            lblCCCD.Text = "CCCD/Hộ chiếu (*):";
+            lblCCCD.Text = "CCCD/Hộ chiếu:";
             //
             // txtCCCD
             //
@@ -112,7 +111,7 @@ namespace QuanLyKhachSan.Forms
             lblSDT.AutoSize = true;
             lblSDT.Location = new Point(20, 115);
             lblSDT.Name = "lblSDT";
-            lblSDT.Text = "Số điện thoại (*):";
+            lblSDT.Text = "Số điện thoại:";
             //
             // txtSDT
             //
@@ -242,7 +241,6 @@ namespace QuanLyKhachSan.Forms
             pnlTimKiem.Controls.Add(cboLocQuocTich);
             pnlTimKiem.Controls.Add(cboSapXep);
             pnlTimKiem.Controls.Add(btnTim);
-            pnlTimKiem.Controls.Add(btnXuatExcel);
             pnlTimKiem.Dock = DockStyle.Top;
             pnlTimKiem.Location = new Point(0, 200);
             pnlTimKiem.Name = "pnlTimKiem";
@@ -290,16 +288,6 @@ namespace QuanLyKhachSan.Forms
             btnTim.Text = "Tìm";
             btnTim.UseVisualStyleBackColor = true;
             btnTim.Click += btnTim_Click;
-            //
-            // btnXuatExcel
-            //
-            btnXuatExcel.Location = new Point(840, 12);
-            btnXuatExcel.Name = "btnXuatExcel";
-            btnXuatExcel.Size = new Size(120, 34);
-            btnXuatExcel.TabIndex = 4;
-            btnXuatExcel.Text = "Xuất Excel";
-            btnXuatExcel.UseVisualStyleBackColor = true;
-            btnXuatExcel.Click += btnXuatExcel_Click;
             //
             // dgvKhachHang
             //
@@ -360,7 +348,6 @@ namespace QuanLyKhachSan.Forms
         private ComboBox cboLocQuocTich;
         private ComboBox cboSapXep;
         private Button btnTim;
-        private Button btnXuatExcel;
         private DataGridView dgvKhachHang;
     }
 }

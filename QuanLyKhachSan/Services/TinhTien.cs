@@ -10,6 +10,10 @@ namespace QuanLyKhachSan.Services
         /// (nhận và trả trong cùng ngày vẫn tính 1 đêm).
         /// </summary>
         public static int SoDem(DateTime ngayNhan, DateTime ngayTra)
-            => Math.Max(1, (ngayTra.Date - ngayNhan.Date).Days);
+        {
+            int soDem = (ngayTra.Date - ngayNhan.Date).Days;
+            if (soDem < 1) soDem = 1;
+            return soDem;
+        }
     }
 }

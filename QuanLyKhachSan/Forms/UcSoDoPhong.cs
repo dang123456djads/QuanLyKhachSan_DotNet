@@ -15,13 +15,14 @@ namespace QuanLyKhachSan.Forms
         private List<PhongSoDoDTO> _dsPhong = new();
         private PhongSoDoDTO? _phongDangChon;
 
-        private static readonly Dictionary<string, Color> MauTrangThai = new()
+        /// <summary>Màu của ô phòng theo trạng thái.</summary>
+        private Color LayMau(string trangThai)
         {
-            [TTPhong.Trong] = Color.FromArgb(34, 197, 94),
-            [TTPhong.DangO] = Color.FromArgb(239, 68, 68),
-            [TTPhong.DonDep] = Color.FromArgb(245, 158, 11),
-            [TTPhong.BaoTri] = Color.FromArgb(107, 114, 128)
-        };
+            if (trangThai == TTPhong.Trong) return Color.FromArgb(34, 197, 94);     // xanh lá
+            if (trangThai == TTPhong.DangO) return Color.FromArgb(239, 68, 68);     // đỏ
+            if (trangThai == TTPhong.DonDep) return Color.FromArgb(245, 158, 11);   // cam
+            return Color.FromArgb(107, 114, 128);                                    // xám: bảo trì
+        }
 
         public UcSoDoPhong()
         {
@@ -53,11 +54,10 @@ namespace QuanLyKhachSan.Forms
                     VeSoDo();
                 }
 
-                var dem = _service.DemTheoTrangThai();
-                lblTrong.Text = $"Trống: {dem.GetValueOrDefault(TTPhong.Trong)}";
-                lblDangO.Text = $"Đang ở: {dem.GetValueOrDefault(TTPhong.DangO)}";
-                lblDonDep.Text = $"Đang dọn: {dem.GetValueOrDefault(TTPhong.DonDep)}";
-                lblBaoTri.Text = $"Bảo trì: {dem.GetValueOrDefault(TTPhong.BaoTri)}";
+                lblTrong.Text = "Trống: " + _service.DemTheoTrangThai(TTPhong.Trong);
+                lblDangO.Text = "Đang ở: " + _service.DemTheoTrangThai(TTPhong.DangO);
+                lblDonDep.Text = "Đang dọn: " + _service.DemTheoTrangThai(TTPhong.DonDep);
+                lblBaoTri.Text = "Bảo trì: " + _service.DemTheoTrangThai(TTPhong.BaoTri);
             }
             catch (Exception ex)
             {
@@ -72,28 +72,32 @@ namespace QuanLyKhachSan.Forms
         {
             pnlSoDo.SuspendLayout();
             pnlSoDo.AutoScrollPosition = new Point(0, 0);
-            foreach (Control c in pnlSoDo.Controls.Cast<Control>().ToList()) c.Dispose();
+            // Xóa các ô cũ trước khi vẽ lại
+            for (int i = pnlSoDo.Controls.Count - 1; i >= 0; i--)
+            {
+                pnlSoDo.Controls[i].Dispose();
+            }
             pnlSoDo.Controls.Clear();
 
-            var ds = cboTang.SelectedIndex <= 0
-                ? _dsPhong
-                : _dsPhong.Where(p => "Tầng " + p.Tang == cboTang.Text).ToList();
+            List<PhongSoDoDTO> ds = _dsPhong;
+            if (cboTang.SelectedIndex > 0)
+                ds = _dsPhong.Where(p => "Tầng " + p.Tang == cboTang.Text).ToList();
 
-            int rongToiDa = Math.Max(pnlSoDo.ClientSize.Width - 2 * LE, O_RONG);
+            int rongToiDa = pnlSoDo.ClientSize.Width - 2 * LE;
+            if (rongToiDa < O_RONG) rongToiDa = O_RONG;
             int y = 8;
 
             // [LINQ - Nhóm] nhóm các phòng theo tầng
             foreach (var nhomTang in ds.GroupBy(p => p.Tang).OrderBy(g => g.Key))
             {
-                pnlSoDo.Controls.Add(new Label
-                {
-                    Text = "TẦNG " + nhomTang.Key,
-                    Location = new Point(LE, y),
-                    Size = new Size(300, 28),
-                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                    ForeColor = Color.FromArgb(55, 65, 81),
-                    TextAlign = ContentAlignment.MiddleLeft
-                });
+                Label lblTang = new Label();
+                lblTang.Text = "TẦNG " + nhomTang.Key;
+                lblTang.Location = new Point(LE, y);
+                lblTang.Size = new Size(300, 28);
+                lblTang.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+                lblTang.ForeColor = Color.FromArgb(55, 65, 81);
+                lblTang.TextAlign = ContentAlignment.MiddleLeft;
+                pnlSoDo.Controls.Add(lblTang);
                 y += 32;
 
                 int x = LE;
@@ -104,7 +108,7 @@ namespace QuanLyKhachSan.Forms
                         x = LE;
                         y += O_CAO + KHOANG_CACH;
                     }
-                    var o = TaoOPhong(phong);
+                    Button o = TaoOPhong(phong);
                     o.Location = new Point(x, y);
                     pnlSoDo.Controls.Add(o);
                     x += O_RONG + KHOANG_CACH;
@@ -121,18 +125,19 @@ namespace QuanLyKhachSan.Forms
 
         private Button TaoOPhong(PhongSoDoDTO phong)
         {
-            string dongCuoi = phong.TenKhach ?? HienThi.Ten(HienThi.TrangThaiPhong, phong.TrangThai);
-            var btn = new Button
-            {
-                Size = new Size(O_RONG, O_CAO),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = MauTrangThai.GetValueOrDefault(phong.TrangThai, Color.Gray),
-                ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9.5F),
-                Cursor = Cursors.Hand,
-                Text = $"{phong.SoPhong}\n{phong.TenLoai}\n{dongCuoi}",
-                Tag = phong
-            };
+            // Dòng cuối của ô: tên khách nếu đang có khách, không thì ghi trạng thái
+            string dongCuoi = HienThi.Ten(HienThi.TrangThaiPhong, phong.TrangThai);
+            if (phong.TenKhach != null) dongCuoi = phong.TenKhach;
+
+            Button btn = new Button();
+            btn.Size = new Size(O_RONG, O_CAO);
+            btn.FlatStyle = FlatStyle.Flat;
+            btn.BackColor = LayMau(phong.TrangThai);
+            btn.ForeColor = Color.White;
+            btn.Font = new Font("Segoe UI", 9.5F);
+            btn.Cursor = Cursors.Hand;
+            btn.Text = phong.SoPhong + "\n" + phong.TenLoai + "\n" + dongCuoi;
+            btn.Tag = phong;   // gắn dữ liệu phòng vào nút để lúc bấm biết là phòng nào
             btn.FlatAppearance.BorderSize = 0;
             btn.Click += OPhong_Click;
             return btn;
@@ -140,10 +145,13 @@ namespace QuanLyKhachSan.Forms
 
         private void OPhong_Click(object? sender, EventArgs e)
         {
-            if (sender is not Button btn || btn.Tag is not PhongSoDoDTO phong) return;
+            Button? btn = sender as Button;
+            if (btn == null) return;
+            PhongSoDoDTO? phong = btn.Tag as PhongSoDoDTO;
+            if (phong == null) return;
             _phongDangChon = phong;
 
-            bool duocSua = Session.CoQuyen(VaiTroNV.Admin, VaiTroNV.LeTan);
+            bool duocSua = Session.LaAdmin || Session.LaLeTan;
             mnuTenPhong.Text = $"Phòng {phong.SoPhong} - {HienThi.Ten(HienThi.TrangThaiPhong, phong.TrangThai)}";
             mnuDonXong.Enabled = duocSua && phong.TrangThai == TTPhong.DonDep;
             mnuBaoTri.Enabled = duocSua && (phong.TrangThai == TTPhong.Trong || phong.TrangThai == TTPhong.DonDep);
@@ -165,7 +173,13 @@ namespace QuanLyKhachSan.Forms
             }
         }
 
-        private void mnuDonXong_Click(object sender, EventArgs e) => DoiTrangThai(TTPhong.Trong);
+        private void mnuDonXong_Click(object sender, EventArgs e)
+
+        {
+
+            DoiTrangThai(TTPhong.Trong);
+
+        }
 
         private void mnuBaoTri_Click(object sender, EventArgs e)
         {
@@ -173,10 +187,28 @@ namespace QuanLyKhachSan.Forms
                 DoiTrangThai(TTPhong.BaoTri);
         }
 
-        private void mnuHetBaoTri_Click(object sender, EventArgs e) => DoiTrangThai(TTPhong.Trong);
+        private void mnuHetBaoTri_Click(object sender, EventArgs e)
 
-        private void cboTang_SelectedIndexChanged(object sender, EventArgs e) => VeSoDo();
+        {
 
-        private void btnLamMoi_Click(object sender, EventArgs e) => TaiDuLieu();
+            DoiTrangThai(TTPhong.Trong);
+
+        }
+
+        private void cboTang_SelectedIndexChanged(object sender, EventArgs e)
+
+        {
+
+            VeSoDo();
+
+        }
+
+        private void btnLamMoi_Click(object sender, EventArgs e)
+
+        {
+
+            TaiDuLieu();
+
+        }
     }
 }

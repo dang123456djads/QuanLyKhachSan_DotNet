@@ -28,7 +28,7 @@ CREATE TABLE NhanVien (
     MaNV        INT IDENTITY(1,1) CONSTRAINT PK_NhanVien PRIMARY KEY,
     HoTen       NVARCHAR(100) NOT NULL,
     TenDangNhap VARCHAR(50)   NOT NULL CONSTRAINT UQ_NhanVien_TenDangNhap UNIQUE,
-    MatKhauHash VARCHAR(100)  NOT NULL,              -- PBKDF2$vòng lặp$salt$hash (xem Utils/MaHoa.cs)
+    MatKhauHash VARCHAR(100)  NOT NULL,              -- SHA-256 dạng hexa 64 ký tự (xem Utils/MaHoa.cs)
     VaiTro      VARCHAR(20)   NOT NULL CONSTRAINT CK_NhanVien_VaiTro CHECK (VaiTro IN ('Admin', 'LeTan', 'KeToan')),
     SDT         VARCHAR(15)   NULL,
     TrangThai   BIT           NOT NULL CONSTRAINT DF_NhanVien_TrangThai DEFAULT 1   -- 1: đang làm, 0: đã khóa
@@ -97,8 +97,7 @@ CREATE TABLE DichVu (
     MaDV      INT IDENTITY(1,1) CONSTRAINT PK_DichVu PRIMARY KEY,
     TenDV     NVARCHAR(100) NOT NULL CONSTRAINT UQ_DichVu_TenDV UNIQUE,
     DonViTinh NVARCHAR(20)  NOT NULL,
-    DonGia    DECIMAL(18,0) NOT NULL CONSTRAINT CK_DichVu_DonGia CHECK (DonGia >= 0),
-    TrangThai BIT           NOT NULL CONSTRAINT DF_DichVu_TrangThai DEFAULT 1   -- 1: đang kinh doanh
+    DonGia    DECIMAL(18,0) NOT NULL CONSTRAINT CK_DichVu_DonGia CHECK (DonGia >= 0)
 );
 
 -- [Đăng] Khách sử dụng dịch vụ trong thời gian ở
@@ -129,15 +128,16 @@ GO
 /* ============================ DỮ LIỆU MẪU ============================ */
 SET NOCOUNT ON;
 
--- Mật khẩu của cả 5 tài khoản đều là 123456, băm bằng PBKDF2-SHA256 (khớp hàm MaHoa.BamMatKhau trong C#).
--- Mỗi tài khoản có salt ngẫu nhiên riêng nên chuỗi băm khác nhau dù cùng mật khẩu.
--- SQL Server không có sẵn hàm PBKDF2 nên các chuỗi dưới đây được tính trước bằng C#.
+-- Mật khẩu của cả 5 tài khoản đều là 123456, băm bằng SHA-256 (khớp hàm MaHoa.BamMatKhau trong C#).
+-- HASHBYTES('SHA2_256', ...) của SQL Server cho cùng kết quả với SHA256 trong C#,
+-- CONVERT(..., 2) đổi sang chuỗi hexa viết hoa giống Convert.ToHexString.
+DECLARE @mk123456 VARCHAR(64) = CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', '123456'), 2);
 INSERT NhanVien (HoTen, TenDangNhap, MatKhauHash, VaiTro, SDT) VALUES
-(N'Đặng Hải Đăng',    'admin',  'PBKDF2$100000$DhiZOmkZqHYtddx6U8dVYg==$sB2lmgWSlKgei2lMbv0dzoo5aWvNxhM39rmmJhF6ZeU=', 'Admin',  '0912345678'),
-(N'Trần Thị Nguyên',  'letan1', 'PBKDF2$100000$aSijbDNmqgkE+NqJJCQ60g==$HwsIzaFWGgeawXwi/otMUhreOlppueYo/Bx6di3M+CU=', 'LeTan',  '0987654321'),
-(N'Lê Minh Khánh',    'letan2', 'PBKDF2$100000$gvtiYyVM+TpjVMUgXWOKPw==$nij5u27ZWYvUQ6koes6goUNWwXK3kc8G26n8gy9lVTY=', 'LeTan',  '0934567890'),
-(N'Phạm Thu Hà',      'ketoan', 'PBKDF2$100000$0fWD0mhJ0TYGrI2SFO6Nxw==$Uz1CMG2XIlpwEbxjTWtXo9vHf2d/zpzETSfjfnrZJEY=', 'KeToan', '0905123456'),
-(N'Vũ Văn Nam',       'letan3', 'PBKDF2$100000$M+NSGbwhuE51zj/jWwLL2Q==$P85wBk9cAcu7/S/YQPtdp/NcjVhVdplw0HEri5rkGr4=', 'LeTan',  '0977111222');
+(N'Đặng Hải Đăng',    'admin',  @mk123456, 'Admin',  '0912345678'),
+(N'Trần Thị Nguyên',  'letan1', @mk123456, 'LeTan',  '0987654321'),
+(N'Lê Minh Khánh',    'letan2', @mk123456, 'LeTan',  '0934567890'),
+(N'Phạm Thu Hà',      'ketoan', @mk123456, 'KeToan', '0905123456'),
+(N'Vũ Văn Nam',       'letan3', @mk123456, 'LeTan',  '0977111222');
 UPDATE NhanVien SET TrangThai = 0 WHERE TenDangNhap = 'letan3';   -- tài khoản đã nghỉ việc
 
 INSERT LoaiPhong (TenLoai, GiaTheoDem, SoNguoiToiDa, MoTa) VALUES
@@ -196,8 +196,8 @@ INSERT DichVu (TenDV, DonViTinh, DonGia) VALUES
 (N'Thuê xe máy',        N'Ngày',  150000),
 (N'Spa - Massage',      N'Lượt',  400000),
 (N'Đưa đón sân bay',    N'Lượt',  300000),
-(N'Snack minibar',      N'Gói',   30000);
-INSERT DichVu (TenDV, DonViTinh, DonGia, TrangThai) VALUES (N'Karaoke', N'Giờ', 200000, 0);   -- đã ngừng kinh doanh
+(N'Snack minibar',      N'Gói',   30000),
+(N'Karaoke',            N'Giờ',   200000);
 
 /* ---- Lịch sử 12 tháng: sinh ngẫu nhiên các lượt thuê đã trả phòng (có hóa đơn) ---- */
 DECLARE @homNay DATE = CAST(GETDATE() AS DATE);
@@ -243,7 +243,7 @@ BEGIN
                 INSERT SuDungDichVu (MaCTDP, MaDV, SoLuong, DonGia, NgaySuDung)
                 SELECT TOP 1 @maCT, MaDV, 1 + ABS(CHECKSUM(NEWID())) % 3, DonGia,
                        DATEADD(HOUR, 19, CAST(@ngay AS DATETIME))
-                FROM DichVu WHERE TrangThai = 1 ORDER BY NEWID();
+                FROM DichVu ORDER BY NEWID();
                 SET @k -= 1;
             END
 

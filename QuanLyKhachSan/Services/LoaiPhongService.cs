@@ -46,7 +46,7 @@ namespace QuanLyKhachSan.Services
             KiemTraHopLe(loai);
             using var db = new MyDbContext();
             if (db.LoaiPhong.Any(l => l.TenLoai == loai.TenLoai))
-                throw new NghiepVuException($"Loại phòng \"{loai.TenLoai}\" đã tồn tại.");
+                throw new Exception($"Loại phòng \"{loai.TenLoai}\" đã tồn tại.");
             db.LoaiPhong.Add(loai);
             db.SaveChanges();
         }
@@ -59,9 +59,10 @@ namespace QuanLyKhachSan.Services
         {
             KiemTraHopLe(loai);
             using var db = new MyDbContext();
-            var cu = db.LoaiPhong.Find(loai.MaLoaiPhong) ?? throw new NghiepVuException("Loại phòng không còn tồn tại.");
+            var cu = db.LoaiPhong.Find(loai.MaLoaiPhong);
+            if (cu == null) throw new Exception("Loại phòng không còn tồn tại.");
             if (db.LoaiPhong.Any(l => l.TenLoai == loai.TenLoai && l.MaLoaiPhong != loai.MaLoaiPhong))
-                throw new NghiepVuException($"Loại phòng \"{loai.TenLoai}\" đã tồn tại.");
+                throw new Exception($"Loại phòng \"{loai.TenLoai}\" đã tồn tại.");
 
             cu.TenLoai = loai.TenLoai;
             cu.GiaTheoDem = loai.GiaTheoDem;
@@ -74,10 +75,11 @@ namespace QuanLyKhachSan.Services
         public void Xoa(int maLoaiPhong)
         {
             using var db = new MyDbContext();
-            var loai = db.LoaiPhong.Find(maLoaiPhong) ?? throw new NghiepVuException("Loại phòng không còn tồn tại.");
+            var loai = db.LoaiPhong.Find(maLoaiPhong);
+            if (loai == null) throw new Exception("Loại phòng không còn tồn tại.");
             // Ràng buộc: không xóa loại phòng đang có phòng sử dụng
             if (db.Phong.Any(p => p.MaLoaiPhong == maLoaiPhong))
-                throw new NghiepVuException("Loại phòng này đang có phòng sử dụng, không thể xóa.");
+                throw new Exception("Loại phòng này đang có phòng sử dụng, không thể xóa.");
             db.LoaiPhong.Remove(loai);
             db.SaveChanges();
         }
@@ -88,9 +90,9 @@ namespace QuanLyKhachSan.Services
             KiemTra.BatBuoc(loai.TenLoai, "tên loại phòng");
             KiemTra.DoDaiToiDa(loai.TenLoai, 50, "Tên loại phòng");
             KiemTra.DoDaiToiDa(loai.MoTa, 255, "Mô tả");
-            if (loai.GiaTheoDem <= 0) throw new NghiepVuException("Giá theo đêm phải lớn hơn 0.");
+            if (loai.GiaTheoDem <= 0) throw new Exception("Giá theo đêm phải lớn hơn 0.");
             if (loai.SoNguoiToiDa < 1 || loai.SoNguoiToiDa > 10)
-                throw new NghiepVuException("Số người tối đa phải từ 1 đến 10.");
+                throw new Exception("Số người tối đa phải từ 1 đến 10.");
         }
     }
 }

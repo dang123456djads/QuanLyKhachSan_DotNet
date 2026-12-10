@@ -12,9 +12,7 @@ namespace QuanLyKhachSan
 
             // Bắt mọi lỗi chưa được xử lý để chương trình không bị dừng đột ngột
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-            Application.ThreadException += (s, e) => ThongBao.XuLyLoi(e.Exception);
-            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
-                ThongBao.Loi("Lỗi nghiêm trọng: " + (e.ExceptionObject as Exception)?.Message);
+            Application.ThreadException += Application_ThreadException;
 
             // Đăng nhập -> màn hình chính -> nếu đăng xuất thì quay lại màn hình đăng nhập
             while (true)
@@ -34,6 +32,11 @@ namespace QuanLyKhachSan
                 Session.NhanVien = null;
                 if (!dangXuat) break;
             }
+        }
+
+        private static void Application_ThreadException(object sender, ThreadExceptionEventArgs e)
+        {
+            ThongBao.XuLyLoi(e.Exception);
         }
     }
 }

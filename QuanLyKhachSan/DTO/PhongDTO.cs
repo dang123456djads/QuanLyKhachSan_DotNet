@@ -67,9 +67,9 @@ namespace QuanLyKhachSan.DTO
     }
 
     /// <summary>Kết quả 1 trang dữ liệu kèm tổng số dòng (để tính số trang).</summary>
-    public class KetQuaTrang<T>
+    public class KetQuaTrangPhong
     {
-        public List<T> DanhSach { get; set; } = new();
+        public List<PhongDTO> DanhSach { get; set; } = new List<PhongDTO>();
         public int TongSo { get; set; }
     }
 }

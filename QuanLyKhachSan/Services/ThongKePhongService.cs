@@ -32,28 +32,37 @@ namespace QuanLyKhachSan.Services
                             select new { l.MaLoaiPhong, ct.DonGia, ct.NgayNhanThucTe, ct.NgayTraThucTe })
                            .ToList();
 
-            // [LINQ - Nhóm trên CSDL] Số phòng của từng loại
-            var soPhongTheoLoai = db.Phong.GroupBy(p => p.MaLoaiPhong)
-                                          .Select(g => new { MaLoai = g.Key, SoPhong = g.Count() })
-                                          .ToDictionary(x => x.MaLoai, x => x.SoPhong);
-
             var cacLoai = db.LoaiPhong.OrderBy(l => l.GiaTheoDem).ToList();
 
-            // [LINQ - Nhóm (group join) + Tổng hợp] trong bộ nhớ: mỗi loại phòng 1 dòng
-            var ketQua = from l in cacLoai
-                         join x in luotThue on l.MaLoaiPhong equals x.MaLoaiPhong into nhom
-                         let soDem = nhom.Sum(x => TinhTien.SoDem(x.NgayNhanThucTe!.Value, x.NgayTraThucTe!.Value))
-                         let soPhong = soPhongTheoLoai.GetValueOrDefault(l.MaLoaiPhong)
-                         select new ThongKeLoaiPhongDTO
-                         {
-                             TenLoai = l.TenLoai,
-                             SoPhong = soPhong,
-                             SoLuotThue = nhom.Count(),
-                             SoDemDaBan = soDem,
-                             DoanhThu = nhom.Sum(x => x.DonGia * TinhTien.SoDem(x.NgayNhanThucTe!.Value, x.NgayTraThucTe!.Value)),
-                             CongSuat = soPhong == 0 ? 0 : Math.Round(100.0 * soDem / (soPhong * soNgay), 1)
-                         };
-            return ketQua.ToList();
+            // Mỗi loại phòng 1 dòng: cộng dồn các lượt thuê thuộc loại đó
+            List<ThongKeLoaiPhongDTO> ketQua = new List<ThongKeLoaiPhongDTO>();
+            foreach (var l in cacLoai)
+            {
+                int soPhong = db.Phong.Count(p => p.MaLoaiPhong == l.MaLoaiPhong);
+                int soLuot = 0;
+                int soDem = 0;
+                decimal doanhThu = 0;
+                foreach (var x in luotThue)
+                {
+                    if (x.MaLoaiPhong != l.MaLoaiPhong) continue;
+                    if (x.NgayNhanThucTe == null || x.NgayTraThucTe == null) continue;
+                    int dem = TinhTien.SoDem(x.NgayNhanThucTe.Value, x.NgayTraThucTe.Value);
+                    soLuot++;
+                    soDem += dem;
+                    doanhThu += x.DonGia * dem;
+                }
+
+                ThongKeLoaiPhongDTO dong = new ThongKeLoaiPhongDTO();
+                dong.TenLoai = l.TenLoai;
+                dong.SoPhong = soPhong;
+                dong.SoLuotThue = soLuot;
+                dong.SoDemDaBan = soDem;
+                dong.DoanhThu = doanhThu;
+                // Công suất = số đêm đã bán / (số phòng × số ngày) × 100%
+                if (soPhong > 0) dong.CongSuat = Math.Round(100.0 * soDem / (soPhong * soNgay), 1);
+                ketQua.Add(dong);
+            }
+            return ketQua;
         }
     }
 }

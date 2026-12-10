@@ -26,7 +26,11 @@ namespace QuanLyKhachSan.Forms
                 // [LINQ - Tổng hợp trong bộ nhớ]
                 int soLanO = ds.Count(x => x.TrangThaiMa == TTDatPhong.DaTra);
                 int soLanHuy = ds.Count(x => x.TrangThaiMa == TTDatPhong.DaHuy);
-                decimal tongChi = ds.Sum(x => x.TongTien ?? 0);
+                decimal tongChi = 0;
+                foreach (var x in ds)
+                {
+                    if (x.TongTien != null) tongChi += x.TongTien.Value;
+                }
                 lblTongKet.Text = $"Tổng: {ds.Count} phiếu  |  Đã lưu trú: {soLanO} lần  |  Đã hủy: {soLanHuy}  |  Tổng chi tiêu: {tongChi:N0} đ";
             }
             catch (Exception ex)

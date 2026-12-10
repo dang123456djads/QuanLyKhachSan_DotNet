@@ -13,6 +13,5 @@ namespace QuanLyKhachSan.Models
         public string DonViTinh { get; set; } = "";
         [Column(TypeName = "decimal(18,0)")]
         public decimal DonGia { get; set; }
-        public bool TrangThai { get; set; } = true;        // true: đang kinh doanh
     }
 }

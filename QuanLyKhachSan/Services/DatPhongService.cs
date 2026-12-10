@@ -46,10 +46,9 @@ namespace QuanLyKhachSan.Services
                       })
                       .ToList();
 
-            var phongTheoPhieu = LayPhongTheoPhieu(db, ds.Select(d => d.MaDatPhong).ToList());
             foreach (var d in ds)
             {
-                d.DanhSachPhong = phongTheoPhieu.GetValueOrDefault(d.MaDatPhong, "");
+                d.DanhSachPhong = LayDanhSachPhong(db, d.MaDatPhong);
                 d.SoDem = (d.NgayTra - d.NgayNhan).Days;
                 d.TrangThai = HienThi.Ten(HienThi.TrangThaiDatPhong, d.TrangThaiMa);
             }
@@ -57,7 +56,10 @@ namespace QuanLyKhachSan.Services
         }
 
         /// <summary>Các phiếu đang có khách ở (phần Trả phòng của Đăng gọi hàm này).</summary>
-        public List<DatPhongDTO> LayDangO() => LayDanhSach(TTDatPhong.DaNhan);
+        public List<DatPhongDTO> LayDangO()
+        {
+            return LayDanhSach(TTDatPhong.DaNhan);
+        }
 
         /// <summary>
         /// Tạo phiếu đặt phòng cho 1 khách, gồm 1 hoặc nhiều phòng. Trả về mã phiếu.
@@ -67,35 +69,25 @@ namespace QuanLyKhachSan.Services
         public int TaoDatPhong(int maNV, int maKH, DateTime tuNgay, DateTime denNgay, List<int> dsMaPhong, decimal tienCoc, string? ghiChu)
         {
             DateTime tu = tuNgay.Date, den = denNgay.Date;
-            if (dsMaPhong.Count == 0) throw new NghiepVuException("Vui lòng chọn ít nhất 1 phòng.");
-            if (tu < DateTime.Today) throw new NghiepVuException("Ngày nhận phòng không được ở trong quá khứ.");
-            if (den <= tu) throw new NghiepVuException("Ngày trả phải sau ngày nhận ít nhất 1 ngày.");
-            if (tienCoc < 0) throw new NghiepVuException("Tiền cọc không được âm.");
+            if (dsMaPhong.Count == 0) throw new Exception("Vui lòng chọn ít nhất 1 phòng.");
+            if (tu < DateTime.Today) throw new Exception("Ngày nhận phòng không được ở trong quá khứ.");
+            if (den <= tu) throw new Exception("Ngày trả phải sau ngày nhận ít nhất 1 ngày.");
+            if (tienCoc < 0) throw new Exception("Tiền cọc không được âm.");
             KiemTra.DoDaiToiDa(ghiChu, 255, "Ghi chú");
 
             using var db = new MyDbContext();
             if (!db.KhachHang.Any(k => k.MaKH == maKH))
-                throw new NghiepVuException("Vui lòng chọn khách hàng.");
+                throw new Exception("Vui lòng chọn khách hàng.");
 
             using var tran = db.Database.BeginTransaction();
 
-            // Chống đặt trùng khi 2 lễ tân bấm "Xác nhận" cùng lúc:
-            // xin khóa ứng dụng "DatPhong" của SQL Server (sp_getapplock), khóa giữ tới khi transaction kết thúc.
-            // Tại một thời điểm chỉ 1 giao dịch được "kiểm tra phòng trống + ghi phiếu";
-            // giao dịch thứ 2 phải chờ, và khi được chạy sẽ thấy phiếu của giao dịch thứ nhất.
-            int kqKhoa = db.Database
-                .SqlQueryRaw<int>("DECLARE @kq INT; " +
-                                  "EXEC @kq = sp_getapplock @Resource = N'DatPhong', @LockMode = 'Exclusive', " +
-                                  "@LockOwner = 'Transaction', @LockTimeout = 10000; " +
-                                  "SELECT @kq AS Value;")
-                .AsEnumerable().First();
-            if (kqKhoa < 0)
-                throw new NghiepVuException("Hệ thống đang bận xử lý đặt phòng khác. Vui lòng thử lại.");
-
-            // Gọi sang phần của Nguyên: kiểm tra lại phòng còn trống, dùng CHUNG transaction ở trên
-            var phongCon = PhongService.TimPhongTrong(db, tu, den).Select(p => p.MaPhong).ToHashSet();
-            if (dsMaPhong.Any(m => !phongCon.Contains(m)))
-                throw new NghiepVuException("Có phòng vừa được người khác đặt. Hãy tìm lại phòng trống.");
+            // Gọi sang phần của Nguyên: kiểm tra lại các phòng đã chọn còn trống không
+            List<int> phongCon = PhongService.TimPhongTrong(db, tu, den).Select(p => p.MaPhong).ToList();
+            foreach (int maPhong in dsMaPhong)
+            {
+                if (!phongCon.Contains(maPhong))
+                    throw new Exception("Có phòng vừa được người khác đặt. Hãy tìm lại phòng trống.");
+            }
 
             // [LINQ - Truy vấn 2 bảng] lấy giá hiện tại của các phòng được chọn
             var giaPhong = (from p in db.Phong
@@ -106,7 +98,7 @@ namespace QuanLyKhachSan.Services
 
             decimal tongDuKien = giaPhong.Sum(g => g.GiaTheoDem) * (den - tu).Days;
             if (tienCoc > tongDuKien)
-                throw new NghiepVuException($"Tiền cọc không được lớn hơn tổng tiền phòng dự kiến ({tongDuKien:N0} đ).");
+                throw new Exception($"Tiền cọc không được lớn hơn tổng tiền phòng dự kiến ({tongDuKien:N0} đ).");
 
             var phieu = new ItemDatPhong
             {
@@ -145,13 +137,15 @@ namespace QuanLyKhachSan.Services
             using var db = new MyDbContext();
             using var tran = db.Database.BeginTransaction();
 
-            var phieu = db.DatPhong.Find(maDatPhong) ?? throw new NghiepVuException("Không tìm thấy phiếu đặt phòng.");
+            var phieu = db.DatPhong.Find(maDatPhong);
+
+            if (phieu == null) throw new Exception("Không tìm thấy phiếu đặt phòng.");
             if (phieu.TrangThai != TTDatPhong.DaDat)
-                throw new NghiepVuException("Chỉ nhận phòng cho phiếu đang ở trạng thái \"Đã đặt\".");
+                throw new Exception("Chỉ nhận phòng cho phiếu đang ở trạng thái \"Đã đặt\".");
             if (phieu.NgayNhanDuKien.Date > DateTime.Today)
-                throw new NghiepVuException($"Chưa đến ngày nhận phòng ({phieu.NgayNhanDuKien:dd/MM/yyyy}).");
+                throw new Exception($"Chưa đến ngày nhận phòng ({phieu.NgayNhanDuKien:dd/MM/yyyy}).");
             if (phieu.NgayTraDuKien.Date <= DateTime.Today)
-                throw new NghiepVuException("Phiếu đã quá ngày trả phòng dự kiến. Hãy hủy phiếu và đặt lại.");
+                throw new Exception("Phiếu đã quá ngày trả phòng dự kiến. Hãy hủy phiếu và đặt lại.");
 
             var chiTiet = db.ChiTietDatPhong.Where(ct => ct.MaDatPhong == maDatPhong).ToList();
             var dsMaPhong = chiTiet.Select(ct => ct.MaPhong).ToList();
@@ -159,10 +153,17 @@ namespace QuanLyKhachSan.Services
 
             // [LINQ - Lọc trong bộ nhớ] phòng chưa sẵn sàng (đang dọn, bảo trì, còn khách)
             var chuaSanSang = cacPhong.Where(p => p.TrangThai != TTPhong.Trong).ToList();
-            if (chuaSanSang.Any())
-                throw new NghiepVuException("Phòng chưa sẵn sàng: " +
-                    string.Join(", ", chuaSanSang.Select(p => $"{p.SoPhong} ({HienThi.Ten(HienThi.TrangThaiPhong, p.TrangThai)})")) +
+            if (chuaSanSang.Count > 0)
+            {
+                string dsPhong = "";
+                foreach (var p in chuaSanSang)
+                {
+                    if (dsPhong != "") dsPhong += ", ";
+                    dsPhong += p.SoPhong + " (" + HienThi.Ten(HienThi.TrangThaiPhong, p.TrangThai) + ")";
+                }
+                throw new Exception("Phòng chưa sẵn sàng: " + dsPhong +
                     ".\nHãy cập nhật trạng thái phòng trên Sơ đồ phòng trước khi nhận.");
+            }
 
             DateTime bayGio = DateTime.Now;
             foreach (var ct in chiTiet) ct.NgayNhanThucTe = bayGio;
@@ -177,14 +178,18 @@ namespace QuanLyKhachSan.Services
         public void HuyDatPhong(int maDatPhong, string lyDo)
         {
             using var db = new MyDbContext();
-            var phieu = db.DatPhong.Find(maDatPhong) ?? throw new NghiepVuException("Không tìm thấy phiếu đặt phòng.");
+            var phieu = db.DatPhong.Find(maDatPhong);
+            if (phieu == null) throw new Exception("Không tìm thấy phiếu đặt phòng.");
             if (phieu.TrangThai != TTDatPhong.DaDat)
-                throw new NghiepVuException("Chỉ hủy được phiếu đang ở trạng thái \"Đã đặt\".");
+                throw new Exception("Chỉ hủy được phiếu đang ở trạng thái \"Đã đặt\".");
 
             phieu.TrangThai = TTDatPhong.DaHuy;
             string ghiChu = $"Hủy {DateTime.Now:dd/MM/yyyy HH:mm}: {lyDo}".Trim();
-            phieu.GhiChu = (string.IsNullOrEmpty(phieu.GhiChu) ? ghiChu : phieu.GhiChu + " | " + ghiChu);
-            if (phieu.GhiChu.Length > 255) phieu.GhiChu = phieu.GhiChu[..255];
+            if (string.IsNullOrEmpty(phieu.GhiChu))
+                phieu.GhiChu = ghiChu;
+            else
+                phieu.GhiChu = phieu.GhiChu + " | " + ghiChu;
+            if (phieu.GhiChu.Length > 255) phieu.GhiChu = phieu.GhiChu.Substring(0, 255);
             db.SaveChanges();
         }
 
@@ -194,46 +199,56 @@ namespace QuanLyKhachSan.Services
             using var db = new MyDbContext();
 
             // [LINQ - Left join 2 bảng] DatPhong + HoaDon (phiếu hủy thì không có hóa đơn)
-            // Ngày nhận/trả: ưu tiên ngày THỰC TẾ ghi ở ChiTietDatPhong (khách trả sớm thì hiện đúng ngày trả),
-            // phiếu chưa nhận / đã hủy thì chưa có ngày thực tế nên dùng ngày dự kiến.
-            var ds = (from dp in db.DatPhong
-                      join hd in db.HoaDon on dp.MaDatPhong equals hd.MaDatPhong into g
-                      from hd in g.DefaultIfEmpty()
-                      where dp.MaKH == maKH
-                      orderby dp.NgayNhanDuKien descending
-                      select new LichSuDTO
-                      {
-                          MaDatPhong = dp.MaDatPhong,
-                          NgayNhan = db.ChiTietDatPhong.Where(ct => ct.MaDatPhong == dp.MaDatPhong)
-                                                       .Min(ct => ct.NgayNhanThucTe) ?? dp.NgayNhanDuKien,
-                          NgayTra = db.ChiTietDatPhong.Where(ct => ct.MaDatPhong == dp.MaDatPhong)
-                                                      .Max(ct => ct.NgayTraThucTe) ?? dp.NgayTraDuKien,
-                          TrangThaiMa = dp.TrangThai,
-                          TongTien = hd != null ? hd.TongTien : (decimal?)null
-                      }).ToList();
+            var q = from dp in db.DatPhong
+                    join hd in db.HoaDon on dp.MaDatPhong equals hd.MaDatPhong into g
+                    from hd in g.DefaultIfEmpty()
+                    where dp.MaKH == maKH
+                    orderby dp.NgayNhanDuKien descending
+                    select new
+                    {
+                        dp.MaDatPhong,
+                        dp.NgayNhanDuKien,
+                        dp.NgayTraDuKien,
+                        dp.TrangThai,
+                        TongTien = hd != null ? hd.TongTien : (decimal?)null
+                    };
 
-            var phongTheoPhieu = LayPhongTheoPhieu(db, ds.Select(d => d.MaDatPhong).ToList());
-            foreach (var d in ds)
+            List<LichSuDTO> ds = new List<LichSuDTO>();
+            foreach (var x in q.ToList())
             {
-                d.DanhSachPhong = phongTheoPhieu.GetValueOrDefault(d.MaDatPhong, "");
-                d.TrangThai = HienThi.Ten(HienThi.TrangThaiDatPhong, d.TrangThaiMa);
+                LichSuDTO d = new LichSuDTO();
+                d.MaDatPhong = x.MaDatPhong;
+                d.DanhSachPhong = LayDanhSachPhong(db, x.MaDatPhong);
+                d.TrangThaiMa = x.TrangThai;
+                d.TrangThai = HienThi.Ten(HienThi.TrangThaiDatPhong, x.TrangThai);
+                d.TongTien = x.TongTien;
+
+                // Ưu tiên ngày THỰC TẾ (khách trả sớm thì hiện đúng ngày trả);
+                // phiếu chưa nhận / đã hủy chưa có ngày thực tế thì dùng ngày dự kiến.
+                d.NgayNhan = x.NgayNhanDuKien;
+                d.NgayTra = x.NgayTraDuKien;
+                var chiTiet = db.ChiTietDatPhong.Where(ct => ct.MaDatPhong == x.MaDatPhong).ToList();
+                foreach (var ct in chiTiet)
+                {
+                    if (ct.NgayNhanThucTe != null) d.NgayNhan = ct.NgayNhanThucTe.Value;
+                    if (ct.NgayTraThucTe != null) d.NgayTra = ct.NgayTraThucTe.Value;
+                }
+                ds.Add(d);
             }
             return ds;
         }
 
         /// <summary>
-        /// Ghép số phòng của mỗi phiếu thành chuỗi, ví dụ "205, 206".
-        /// [LINQ - Truy vấn 2 bảng + Nhóm (GroupBy) trong bộ nhớ]
+        /// [LINQ - Truy vấn 2 bảng] Ghép số phòng của 1 phiếu thành chuỗi, ví dụ "205, 206".
         /// </summary>
-        private static Dictionary<int, string> LayPhongTheoPhieu(MyDbContext db, List<int> dsMaPhieu)
+        private static string LayDanhSachPhong(MyDbContext db, int maDatPhong)
         {
-            return (from ct in db.ChiTietDatPhong
-                    join p in db.Phong on ct.MaPhong equals p.MaPhong
-                    where dsMaPhieu.Contains(ct.MaDatPhong)
-                    select new { ct.MaDatPhong, p.SoPhong })
-                   .AsEnumerable()
-                   .GroupBy(x => x.MaDatPhong)
-                   .ToDictionary(g => g.Key, g => string.Join(", ", g.Select(x => x.SoPhong).OrderBy(s => s)));
+            List<string> dsSoPhong = (from ct in db.ChiTietDatPhong
+                                      join p in db.Phong on ct.MaPhong equals p.MaPhong
+                                      where ct.MaDatPhong == maDatPhong
+                                      orderby p.SoPhong
+                                      select p.SoPhong).ToList();
+            return string.Join(", ", dsSoPhong);
         }
     }
 }

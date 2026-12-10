@@ -23,12 +23,12 @@ namespace QuanLyKhachSan.Utils
         {
             string duongDan = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
             if (!File.Exists(duongDan))
-                throw new NghiepVuException("Không tìm thấy file appsettings.json cạnh file chạy chương trình.");
+                throw new Exception("Không tìm thấy file appsettings.json cạnh file chạy chương trình.");
 
             using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(duongDan));
             string? chuoi = doc.RootElement.GetProperty("ConnectionStrings").GetProperty("QuanLyKhachSan").GetString();
             if (string.IsNullOrWhiteSpace(chuoi))
-                throw new NghiepVuException("Chuỗi kết nối trong appsettings.json đang để trống.");
+                throw new Exception("Chuỗi kết nối trong appsettings.json đang để trống.");
             return chuoi;
         }
     }

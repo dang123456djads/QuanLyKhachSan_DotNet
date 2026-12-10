@@ -27,7 +27,7 @@ namespace QuanLyKhachSan.Forms
         {
             try
             {
-                dgvDichVu.DataSource = _service.LayDanhSach(txtTimKiem.Text, chkChiDangKD.Checked);
+                dgvDichVu.DataSource = _service.LayDanhSach(txtTimKiem.Text);
             }
             catch (Exception ex)
             {
@@ -41,29 +41,29 @@ namespace QuanLyKhachSan.Forms
             txtTenDV.Clear();
             txtDonViTinh.Clear();
             numDonGia.Value = 0;
-            chkKinhDoanh.Checked = true;
             dgvDichVu.ClearSelection();
             txtTenDV.Focus();
         }
 
-        private ItemDichVu DocForm() => new()
+        private ItemDichVu DocForm()
         {
-            MaDV = _maDangChon,
-            TenDV = txtTenDV.Text,
-            DonViTinh = txtDonViTinh.Text,
-            DonGia = numDonGia.Value,
-            TrangThai = chkKinhDoanh.Checked
-        };
+            ItemDichVu dv = new ItemDichVu();
+            dv.MaDV = _maDangChon;
+            dv.TenDV = txtTenDV.Text;
+            dv.DonViTinh = txtDonViTinh.Text;
+            dv.DonGia = numDonGia.Value;
+            return dv;
+        }
 
         private void dgvDichVu_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            var dv = GiaoDien.DongDangChon<DichVuDTO>(dgvDichVu);
+            DichVuDTO? dv = null;
+            if (dgvDichVu.CurrentRow != null) dv = dgvDichVu.CurrentRow.DataBoundItem as DichVuDTO;
             if (dv == null) return;
             _maDangChon = dv.MaDV;
             txtTenDV.Text = dv.TenDV;
             txtDonViTinh.Text = dv.DonViTinh;
             numDonGia.Value = Math.Min(dv.DonGia, numDonGia.Maximum);
-            chkKinhDoanh.Checked = dv.TrangThai;
         }
 
         private void btnThem_Click(object sender, EventArgs e)
@@ -129,13 +129,17 @@ namespace QuanLyKhachSan.Forms
             TaiDuLieu();
         }
 
-        private void btnTim_Click(object sender, EventArgs e) => TaiDuLieu();
+        private void btnTim_Click(object sender, EventArgs e)
+
+        {
+
+            TaiDuLieu();
+
+        }
 
         private void txtTimKiem_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter) { TaiDuLieu(); e.SuppressKeyPress = true; }
         }
-
-        private void btnXuatExcel_Click(object sender, EventArgs e) => XuatExcel.TuLuoi(dgvDichVu, "DichVu");
     }
 }

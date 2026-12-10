@@ -10,7 +10,7 @@ namespace QuanLyKhachSan.Services
     /// </summary>
     public class NhanVienService
     {
-        /// <summary>Kiểm tra tài khoản; đúng thì trả về nhân viên, sai thì ném NghiepVuException.</summary>
+        /// <summary>Kiểm tra tài khoản; đúng thì trả về nhân viên, sai thì ném Exception.</summary>
         public ItemNhanVien DangNhap(string tenDangNhap, string matKhau)
         {
             tenDangNhap = tenDangNhap.Trim();
@@ -20,26 +20,26 @@ namespace QuanLyKhachSan.Services
             using var db = new MyDbContext();
 
             // [LINQ - Lọc lấy 1 phần tử] FirstOrDefault theo tên đăng nhập.
-            // Không lọc theo mật khẩu trong SQL được vì mỗi tài khoản có salt riêng:
-            // lấy tài khoản ra trước, rồi mới băm mật khẩu nhập vào với salt của tài khoản đó để so.
+            // Lấy tài khoản theo tên đăng nhập, rồi băm mật khẩu nhập vào để so với chuỗi đã lưu
             var nv = db.NhanVien.FirstOrDefault(x => x.TenDangNhap == tenDangNhap);
             // Sai tên hay sai mật khẩu đều báo cùng 1 câu, để không lộ tên đăng nhập nào có thật
             if (nv == null || !MaHoa.KiemTraMatKhau(matKhau, nv.MatKhauHash))
-                throw new NghiepVuException("Sai tên đăng nhập hoặc mật khẩu.");
-            if (!nv.TrangThai) throw new NghiepVuException("Tài khoản đã bị khóa. Vui lòng liên hệ quản lý.");
+                throw new Exception("Sai tên đăng nhập hoặc mật khẩu.");
+            if (!nv.TrangThai) throw new Exception("Tài khoản đã bị khóa. Vui lòng liên hệ quản lý.");
             return nv;
         }
 
-        /// <summary>Đổi mật khẩu: kiểm tra mật khẩu cũ, mật khẩu mới ≥ 6 ký tự và nhập lại khớp, rồi băm lại bằng PBKDF2.</summary>
+        /// <summary>Đổi mật khẩu: kiểm tra mật khẩu cũ, mật khẩu mới ≥ 6 ký tự và nhập lại khớp, rồi băm lại bằng SHA-256.</summary>
         public void DoiMatKhau(int maNV, string matKhauCu, string matKhauMoi, string nhapLai)
         {
             KiemTra.BatBuoc(matKhauCu, "mật khẩu hiện tại");
             KiemTraMatKhau(matKhauMoi);
-            if (matKhauMoi != nhapLai) throw new NghiepVuException("Nhập lại mật khẩu mới không khớp.");
+            if (matKhauMoi != nhapLai) throw new Exception("Nhập lại mật khẩu mới không khớp.");
 
             using var db = new MyDbContext();
-            var nv = db.NhanVien.Find(maNV) ?? throw new NghiepVuException("Tài khoản không còn tồn tại.");
-            if (!MaHoa.KiemTraMatKhau(matKhauCu, nv.MatKhauHash)) throw new NghiepVuException("Mật khẩu hiện tại không đúng.");
+            var nv = db.NhanVien.Find(maNV);
+            if (nv == null) throw new Exception("Tài khoản không còn tồn tại.");
+            if (!MaHoa.KiemTraMatKhau(matKhauCu, nv.MatKhauHash)) throw new Exception("Mật khẩu hiện tại không đúng.");
             nv.MatKhauHash = MaHoa.BamMatKhau(matKhauMoi);
             db.SaveChanges();
         }
@@ -79,7 +79,7 @@ namespace QuanLyKhachSan.Services
             KiemTraMatKhau(matKhau);
             using var db = new MyDbContext();
             if (db.NhanVien.Any(x => x.TenDangNhap == nv.TenDangNhap))
-                throw new NghiepVuException($"Tên đăng nhập \"{nv.TenDangNhap}\" đã được sử dụng.");
+                throw new Exception($"Tên đăng nhập \"{nv.TenDangNhap}\" đã được sử dụng.");
             nv.MatKhauHash = MaHoa.BamMatKhau(matKhau);
             db.NhanVien.Add(nv);
             db.SaveChanges();
@@ -93,11 +93,12 @@ namespace QuanLyKhachSan.Services
         {
             KiemTraHopLe(nv);
             using var db = new MyDbContext();
-            var cu = db.NhanVien.Find(nv.MaNV) ?? throw new NghiepVuException("Nhân viên không còn tồn tại.");
+            var cu = db.NhanVien.Find(nv.MaNV);
+            if (cu == null) throw new Exception("Nhân viên không còn tồn tại.");
             if (db.NhanVien.Any(x => x.TenDangNhap == nv.TenDangNhap && x.MaNV != nv.MaNV))
-                throw new NghiepVuException($"Tên đăng nhập \"{nv.TenDangNhap}\" đã được sử dụng.");
+                throw new Exception($"Tên đăng nhập \"{nv.TenDangNhap}\" đã được sử dụng.");
             if (nv.MaNV == maNVDangNhap && (!nv.TrangThai || nv.VaiTro != VaiTroNV.Admin))
-                throw new NghiepVuException("Không thể tự khóa hoặc tự hạ quyền tài khoản đang đăng nhập.");
+                throw new Exception("Không thể tự khóa hoặc tự hạ quyền tài khoản đang đăng nhập.");
 
             cu.HoTen = nv.HoTen;
             cu.TenDangNhap = nv.TenDangNhap;
@@ -115,12 +116,13 @@ namespace QuanLyKhachSan.Services
         /// <summary>Xóa nhân viên chưa lập phiếu/hóa đơn; không cho xóa chính mình (maNVDangNhap).</summary>
         public void Xoa(int maNV, int maNVDangNhap)
         {
-            if (maNV == maNVDangNhap) throw new NghiepVuException("Không thể xóa tài khoản đang đăng nhập.");
+            if (maNV == maNVDangNhap) throw new Exception("Không thể xóa tài khoản đang đăng nhập.");
             using var db = new MyDbContext();
-            var nv = db.NhanVien.Find(maNV) ?? throw new NghiepVuException("Nhân viên không còn tồn tại.");
+            var nv = db.NhanVien.Find(maNV);
+            if (nv == null) throw new Exception("Nhân viên không còn tồn tại.");
             // Ràng buộc: nhân viên đã lập phiếu/hóa đơn thì chỉ được khóa, không được xóa
             if (db.DatPhong.Any(d => d.MaNV == maNV) || db.HoaDon.Any(h => h.MaNV == maNV))
-                throw new NghiepVuException("Nhân viên đã lập phiếu đặt phòng/hóa đơn nên không thể xóa.\nHãy bỏ chọn \"Đang làm\" để khóa tài khoản.");
+                throw new Exception("Nhân viên đã lập phiếu đặt phòng/hóa đơn nên không thể xóa.\nHãy bỏ chọn \"Đang làm\" để khóa tài khoản.");
             db.NhanVien.Remove(nv);
             db.SaveChanges();
         }
@@ -135,16 +137,16 @@ namespace QuanLyKhachSan.Services
             KiemTra.DoDaiToiDa(nv.HoTen, 100, "Họ tên");
             KiemTra.BatBuoc(nv.TenDangNhap, "tên đăng nhập");
             if (!System.Text.RegularExpressions.Regex.IsMatch(nv.TenDangNhap, @"^[a-z0-9_.]{3,50}$"))
-                throw new NghiepVuException("Tên đăng nhập gồm 3-50 ký tự: chữ thường không dấu, số, dấu _ hoặc dấu chấm.");
-            if (!HienThi.VaiTro.ContainsKey(nv.VaiTro)) throw new NghiepVuException("Vui lòng chọn vai trò.");
+                throw new Exception("Tên đăng nhập gồm 3-50 ký tự: chữ thường không dấu, số, dấu _ hoặc dấu chấm.");
+            if (!HienThi.VaiTro.ContainsKey(nv.VaiTro)) throw new Exception("Vui lòng chọn vai trò.");
             if (nv.SDT != null && !KiemTra.LaSDTVietNam(nv.SDT))
-                throw new NghiepVuException("Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.");
+                throw new Exception("Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.");
         }
 
         private static void KiemTraMatKhau(string matKhau)
         {
             if (string.IsNullOrEmpty(matKhau) || matKhau.Length < 6)
-                throw new NghiepVuException("Mật khẩu phải có ít nhất 6 ký tự.");
+                throw new Exception("Mật khẩu phải có ít nhất 6 ký tự.");
         }
     }
 }

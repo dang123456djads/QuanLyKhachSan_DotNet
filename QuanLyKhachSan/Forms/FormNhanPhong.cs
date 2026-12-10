@@ -49,8 +49,9 @@ namespace QuanLyKhachSan.Forms
         /// <summary>Chỉ bật nút phù hợp với trạng thái phiếu đang chọn.</summary>
         private void dgvDatPhong_SelectionChanged(object sender, EventArgs e)
         {
-            var phieu = GiaoDien.DongDangChon<DatPhongDTO>(dgvDatPhong);
-            bool daDat = phieu?.TrangThaiMa == TTDatPhong.DaDat;
+            DatPhongDTO? phieu = null;
+            if (dgvDatPhong.CurrentRow != null) phieu = dgvDatPhong.CurrentRow.DataBoundItem as DatPhongDTO;
+            bool daDat = phieu != null && phieu.TrangThaiMa == TTDatPhong.DaDat;
             btnNhanPhong.Enabled = daDat;
             btnHuyPhieu.Enabled = daDat;
         }
@@ -58,21 +59,25 @@ namespace QuanLyKhachSan.Forms
         /// <summary>Tô màu chữ cột trạng thái cho dễ nhìn.</summary>
         private void dgvDatPhong_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
-            if (dgvDatPhong.Columns[e.ColumnIndex].DataPropertyName != nameof(DatPhongDTO.TrangThai)) return;
-            if (dgvDatPhong.Rows[e.RowIndex].DataBoundItem is not DatPhongDTO phieu) return;
-            e.CellStyle!.ForeColor = phieu.TrangThaiMa switch
-            {
-                TTDatPhong.DaDat => Color.FromArgb(37, 99, 235),
-                TTDatPhong.DaNhan => Color.FromArgb(220, 38, 38),
-                TTDatPhong.DaTra => Color.FromArgb(22, 163, 74),
-                _ => Color.Gray
-            };
+            if (dgvDatPhong.Columns[e.ColumnIndex].DataPropertyName != "TrangThai") return;
+            DatPhongDTO? phieu = dgvDatPhong.Rows[e.RowIndex].DataBoundItem as DatPhongDTO;
+            if (phieu == null || e.CellStyle == null) return;
+
+            if (phieu.TrangThaiMa == TTDatPhong.DaDat)
+                e.CellStyle.ForeColor = Color.FromArgb(37, 99, 235);    // xanh dương
+            else if (phieu.TrangThaiMa == TTDatPhong.DaNhan)
+                e.CellStyle.ForeColor = Color.FromArgb(220, 38, 38);    // đỏ
+            else if (phieu.TrangThaiMa == TTDatPhong.DaTra)
+                e.CellStyle.ForeColor = Color.FromArgb(22, 163, 74);    // xanh lá
+            else
+                e.CellStyle.ForeColor = Color.Gray;
             e.CellStyle.Font = new Font(dgvDatPhong.Font, FontStyle.Bold);
         }
 
         private void btnNhanPhong_Click(object sender, EventArgs e)
         {
-            var phieu = GiaoDien.DongDangChon<DatPhongDTO>(dgvDatPhong);
+            DatPhongDTO? phieu = null;
+            if (dgvDatPhong.CurrentRow != null) phieu = dgvDatPhong.CurrentRow.DataBoundItem as DatPhongDTO;
             if (phieu == null)
             {
                 ThongBao.CanhBao("Vui lòng chọn phiếu đặt phòng.");
@@ -93,7 +98,8 @@ namespace QuanLyKhachSan.Forms
 
         private void btnHuyPhieu_Click(object sender, EventArgs e)
         {
-            var phieu = GiaoDien.DongDangChon<DatPhongDTO>(dgvDatPhong);
+            DatPhongDTO? phieu = null;
+            if (dgvDatPhong.CurrentRow != null) phieu = dgvDatPhong.CurrentRow.DataBoundItem as DatPhongDTO;
             if (phieu == null)
             {
                 ThongBao.CanhBao("Vui lòng chọn phiếu đặt phòng.");
@@ -119,7 +125,13 @@ namespace QuanLyKhachSan.Forms
             }
         }
 
-        private void btnTim_Click(object sender, EventArgs e) => TaiDuLieu();
+        private void btnTim_Click(object sender, EventArgs e)
+
+        {
+
+            TaiDuLieu();
+
+        }
 
         private void txtTimKiem_KeyDown(object sender, KeyEventArgs e)
         {

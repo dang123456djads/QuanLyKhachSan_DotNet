@@ -31,7 +31,6 @@ namespace QuanLyKhachSan.Forms
             lblTim = new Label();
             txtTimKiem = new TextBox();
             btnTim = new Button();
-            btnXuatExcel = new Button();
             dgvLoaiPhong = new DataGridView();
             grpThongTin.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numGia).BeginInit();
@@ -68,7 +67,7 @@ namespace QuanLyKhachSan.Forms
             lblTenLoai.AutoSize = true;
             lblTenLoai.Location = new Point(20, 35);
             lblTenLoai.Name = "lblTenLoai";
-            lblTenLoai.Text = "Tên loại (*):";
+            lblTenLoai.Text = "Tên loại:";
             //
             // txtTenLoai
             //
@@ -83,7 +82,7 @@ namespace QuanLyKhachSan.Forms
             lblGia.AutoSize = true;
             lblGia.Location = new Point(20, 75);
             lblGia.Name = "lblGia";
-            lblGia.Text = "Giá/đêm (*):";
+            lblGia.Text = "Giá/đêm:";
             //
             // numGia
             //
@@ -173,7 +172,6 @@ namespace QuanLyKhachSan.Forms
             pnlTimKiem.Controls.Add(lblTim);
             pnlTimKiem.Controls.Add(txtTimKiem);
             pnlTimKiem.Controls.Add(btnTim);
-            pnlTimKiem.Controls.Add(btnXuatExcel);
             pnlTimKiem.Dock = DockStyle.Top;
             pnlTimKiem.Location = new Point(0, 165);
             pnlTimKiem.Name = "pnlTimKiem";
@@ -205,16 +203,6 @@ namespace QuanLyKhachSan.Forms
             btnTim.Text = "Tìm";
             btnTim.UseVisualStyleBackColor = true;
             btnTim.Click += btnTim_Click;
-            //
-            // btnXuatExcel
-            //
-            btnXuatExcel.Location = new Point(460, 12);
-            btnXuatExcel.Name = "btnXuatExcel";
-            btnXuatExcel.Size = new Size(120, 34);
-            btnXuatExcel.TabIndex = 2;
-            btnXuatExcel.Text = "Xuất Excel";
-            btnXuatExcel.UseVisualStyleBackColor = true;
-            btnXuatExcel.Click += btnXuatExcel_Click;
             //
             // dgvLoaiPhong
             //
@@ -267,7 +255,6 @@ namespace QuanLyKhachSan.Forms
         private Label lblTim;
         private TextBox txtTimKiem;
         private Button btnTim;
-        private Button btnXuatExcel;
         private DataGridView dgvLoaiPhong;
     }
 }

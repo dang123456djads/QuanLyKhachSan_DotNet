@@ -12,7 +12,7 @@ namespace QuanLyKhachSan.Services
     public class PhongService
     {
         /// <summary>Danh sách phòng có lọc, sắp xếp và phân trang.</summary>
-        public KetQuaTrang<PhongDTO> LayDanhSach(LocPhong loc)
+        public KetQuaTrangPhong LayDanhSach(LocPhong loc)
         {
             using var db = new MyDbContext();
 
@@ -31,13 +31,14 @@ namespace QuanLyKhachSan.Services
                 q = q.Where(x => x.p.TrangThai == loc.TrangThai);
 
             // [LINQ - Sắp xếp]
-            q = loc.SapXep switch
-            {
-                "Tang" => q.OrderBy(x => x.p.Tang).ThenBy(x => x.p.SoPhong),
-                "GiaTang" => q.OrderBy(x => x.l.GiaTheoDem).ThenBy(x => x.p.SoPhong),
-                "GiaGiam" => q.OrderByDescending(x => x.l.GiaTheoDem).ThenBy(x => x.p.SoPhong),
-                _ => q.OrderBy(x => x.p.SoPhong)
-            };
+            if (loc.SapXep == "Tang")
+                q = q.OrderBy(x => x.p.Tang).ThenBy(x => x.p.SoPhong);
+            else if (loc.SapXep == "GiaTang")
+                q = q.OrderBy(x => x.l.GiaTheoDem).ThenBy(x => x.p.SoPhong);
+            else if (loc.SapXep == "GiaGiam")
+                q = q.OrderByDescending(x => x.l.GiaTheoDem).ThenBy(x => x.p.SoPhong);
+            else
+                q = q.OrderBy(x => x.p.SoPhong);
 
             int tongSo = q.Count();
 
@@ -59,7 +60,7 @@ namespace QuanLyKhachSan.Services
                       .ToList();
 
             foreach (var d in ds) d.TrangThai = HienThi.Ten(HienThi.TrangThaiPhong, d.TrangThaiMa);
-            return new KetQuaTrang<PhongDTO> { DanhSach = ds, TongSo = tongSo };
+            return new KetQuaTrangPhong { DanhSach = ds, TongSo = tongSo };
         }
 
         /// <summary>
@@ -82,7 +83,7 @@ namespace QuanLyKhachSan.Services
                                                           int? maLoaiPhong = null, int soNguoi = 1, decimal? giaToiDa = null)
         {
             DateTime tu = tuNgay.Date, den = denNgay.Date;
-            if (den <= tu) throw new NghiepVuException("Ngày trả phải sau ngày nhận ít nhất 1 ngày.");
+            if (den <= tu) throw new Exception("Ngày trả phải sau ngày nhận ít nhất 1 ngày.");
 
             // [LINQ - Truy vấn nhiều bảng] Phong + LoaiPhong, loại bỏ phòng có lịch trùng
             // (truy vấn con trên ChiTietDatPhong + DatPhong, dịch ra SQL là NOT EXISTS)
@@ -148,13 +149,11 @@ namespace QuanLyKhachSan.Services
             return q.ToList();
         }
 
-        /// <summary>[LINQ - Nhóm] Đếm số phòng theo từng trạng thái.</summary>
-        public Dictionary<string, int> DemTheoTrangThai()
+        /// <summary>[LINQ - Lọc + Đếm] Đếm số phòng đang ở 1 trạng thái.</summary>
+        public int DemTheoTrangThai(string trangThai)
         {
             using var db = new MyDbContext();
-            return db.Phong.GroupBy(p => p.TrangThai)
-                           .Select(g => new { TrangThai = g.Key, SoLuong = g.Count() })
-                           .ToDictionary(x => x.TrangThai, x => x.SoLuong);
+            return db.Phong.Count(p => p.TrangThai == trangThai);
         }
 
         /// <summary>Thêm phòng; số phòng không trùng, phòng mới chỉ được Trống hoặc Bảo trì.</summary>
@@ -163,9 +162,9 @@ namespace QuanLyKhachSan.Services
             using var db = new MyDbContext();
             KiemTraHopLe(db, phong);
             if (phong.TrangThai == TTPhong.DangO || phong.TrangThai == TTPhong.DonDep)
-                throw new NghiepVuException("Phòng mới chỉ được ở trạng thái Trống hoặc Bảo trì.");
+                throw new Exception("Phòng mới chỉ được ở trạng thái Trống hoặc Bảo trì.");
             if (db.Phong.Any(p => p.SoPhong == phong.SoPhong))
-                throw new NghiepVuException($"Số phòng {phong.SoPhong} đã tồn tại.");
+                throw new Exception($"Số phòng {phong.SoPhong} đã tồn tại.");
             db.Phong.Add(phong);
             db.SaveChanges();
         }
@@ -175,9 +174,10 @@ namespace QuanLyKhachSan.Services
         {
             using var db = new MyDbContext();
             KiemTraHopLe(db, phong);
-            var cu = db.Phong.Find(phong.MaPhong) ?? throw new NghiepVuException("Phòng không còn tồn tại.");
+            var cu = db.Phong.Find(phong.MaPhong);
+            if (cu == null) throw new Exception("Phòng không còn tồn tại.");
             if (db.Phong.Any(p => p.SoPhong == phong.SoPhong && p.MaPhong != phong.MaPhong))
-                throw new NghiepVuException($"Số phòng {phong.SoPhong} đã tồn tại.");
+                throw new Exception($"Số phòng {phong.SoPhong} đã tồn tại.");
             KiemTraDoiTrangThai(cu.TrangThai, phong.TrangThai);
 
             cu.SoPhong = phong.SoPhong;
@@ -192,10 +192,11 @@ namespace QuanLyKhachSan.Services
         public void Xoa(int maPhong)
         {
             using var db = new MyDbContext();
-            var phong = db.Phong.Find(maPhong) ?? throw new NghiepVuException("Phòng không còn tồn tại.");
+            var phong = db.Phong.Find(maPhong);
+            if (phong == null) throw new Exception("Phòng không còn tồn tại.");
             // Ràng buộc: phòng đã từng được đặt thì không xóa để giữ lịch sử hóa đơn
             if (db.ChiTietDatPhong.Any(ct => ct.MaPhong == maPhong))
-                throw new NghiepVuException($"Phòng {phong.SoPhong} đã có lịch sử đặt phòng, không thể xóa.\nHãy chuyển sang trạng thái Bảo trì nếu không dùng nữa.");
+                throw new Exception($"Phòng {phong.SoPhong} đã có lịch sử đặt phòng, không thể xóa.\nHãy chuyển sang trạng thái Bảo trì nếu không dùng nữa.");
             db.Phong.Remove(phong);
             db.SaveChanges();
         }
@@ -204,7 +205,8 @@ namespace QuanLyKhachSan.Services
         public void CapNhatTrangThai(int maPhong, string trangThaiMoi)
         {
             using var db = new MyDbContext();
-            var phong = db.Phong.Find(maPhong) ?? throw new NghiepVuException("Phòng không còn tồn tại.");
+            var phong = db.Phong.Find(maPhong);
+            if (phong == null) throw new Exception("Phòng không còn tồn tại.");
             KiemTraDoiTrangThai(phong.TrangThai, trangThaiMoi);
             phong.TrangThai = trangThaiMoi;
             db.SaveChanges();
@@ -215,9 +217,9 @@ namespace QuanLyKhachSan.Services
         {
             if (cu == moi) return;
             if (cu == TTPhong.DangO)
-                throw new NghiepVuException("Phòng đang có khách ở. Trạng thái chỉ thay đổi khi khách trả phòng.");
+                throw new Exception("Phòng đang có khách ở. Trạng thái chỉ thay đổi khi khách trả phòng.");
             if (moi == TTPhong.DangO)
-                throw new NghiepVuException("Trạng thái \"Đang ở\" chỉ được cập nhật qua nghiệp vụ Nhận phòng.");
+                throw new Exception("Trạng thái \"Đang ở\" chỉ được cập nhật qua nghiệp vụ Nhận phòng.");
         }
 
         private static void KiemTraHopLe(MyDbContext db, ItemPhong phong)
@@ -226,11 +228,11 @@ namespace QuanLyKhachSan.Services
             KiemTra.BatBuoc(phong.SoPhong, "số phòng");
             KiemTra.DoDaiToiDa(phong.SoPhong, 10, "Số phòng");
             KiemTra.DoDaiToiDa(phong.GhiChu, 255, "Ghi chú");
-            if (phong.Tang < 1 || phong.Tang > 50) throw new NghiepVuException("Tầng phải từ 1 đến 50.");
+            if (phong.Tang < 1 || phong.Tang > 50) throw new Exception("Tầng phải từ 1 đến 50.");
             if (!db.LoaiPhong.Any(l => l.MaLoaiPhong == phong.MaLoaiPhong))
-                throw new NghiepVuException("Vui lòng chọn loại phòng.");
+                throw new Exception("Vui lòng chọn loại phòng.");
             if (!HienThi.TrangThaiPhong.ContainsKey(phong.TrangThai))
-                throw new NghiepVuException("Trạng thái phòng không hợp lệ.");
+                throw new Exception("Trạng thái phòng không hợp lệ.");
         }
     }
 }

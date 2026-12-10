@@ -19,8 +19,10 @@ namespace QuanLyKhachSan.Services
 
         private static HoaDonDTO TinhHoaDon(MyDbContext db, int maDatPhong, decimal giamGia, DateTime thoiDiemTra)
         {
-            var phieu = db.DatPhong.Find(maDatPhong) ?? throw new NghiepVuException("Không tìm thấy phiếu đặt phòng.");
-            var khach = db.KhachHang.Find(phieu.MaKH)!;
+            var phieu = db.DatPhong.Find(maDatPhong);
+            if (phieu == null) throw new Exception("Không tìm thấy phiếu đặt phòng.");
+            var khach = db.KhachHang.Find(phieu.MaKH);
+            if (khach == null) throw new Exception("Không tìm thấy khách hàng của phiếu.");
 
             // [LINQ - Truy vấn 3 bảng] các phòng trong phiếu
             var cacPhong = (from ct in db.ChiTietDatPhong
@@ -31,18 +33,29 @@ namespace QuanLyKhachSan.Services
                             select new { p.SoPhong, l.TenLoai, ct.DonGia, ct.NgayNhanThucTe })
                            .ToList();
 
-            var dongPhong = cacPhong.Select(p =>
+            // Ngày nhận in trên hóa đơn = ngày nhận thực tế sớm nhất (chưa có thì dùng ngày dự kiến)
+            DateTime ngayNhan = phieu.NgayNhanDuKien;
+            bool coNgayThucTe = false;
+            List<DongHoaDonDTO> dongPhong = new List<DongHoaDonDTO>();
+            foreach (var p in cacPhong)
             {
-                int soDem = TinhTien.SoDem(p.NgayNhanThucTe ?? phieu.NgayNhanDuKien, thoiDiemTra);
-                return new DongHoaDonDTO
+                DateTime nhanPhong = phieu.NgayNhanDuKien;
+                if (p.NgayNhanThucTe != null)
                 {
-                    NoiDung = $"Phòng {p.SoPhong} ({p.TenLoai})",
-                    SoLuong = soDem,
-                    DonViTinh = "Đêm",
-                    DonGia = p.DonGia,
-                    ThanhTien = soDem * p.DonGia
-                };
-            }).ToList();
+                    nhanPhong = p.NgayNhanThucTe.Value;
+                    if (!coNgayThucTe || nhanPhong < ngayNhan) ngayNhan = nhanPhong;
+                    coNgayThucTe = true;
+                }
+
+                int soDem = TinhTien.SoDem(nhanPhong, thoiDiemTra);
+                DongHoaDonDTO dong = new DongHoaDonDTO();
+                dong.NoiDung = "Phòng " + p.SoPhong + " (" + p.TenLoai + ")";
+                dong.SoLuong = soDem;
+                dong.DonViTinh = "Đêm";
+                dong.DonGia = p.DonGia;
+                dong.ThanhTien = soDem * p.DonGia;
+                dongPhong.Add(dong);
+            }
 
             // [LINQ - Truy vấn 3 bảng + Nhóm + Tổng hợp] gộp các lần gọi cùng 1 dịch vụ, cùng đơn giá
             var dongDichVu = (from s in db.SuDungDichVu
@@ -63,7 +76,11 @@ namespace QuanLyKhachSan.Services
             decimal tienPhong = dongPhong.Sum(d => d.ThanhTien);
             decimal tienDichVu = dongDichVu.Sum(d => d.ThanhTien);
             if (giamGia < 0 || giamGia > tienPhong + tienDichVu)
-                throw new NghiepVuException("Số tiền giảm giá không hợp lệ (từ 0 đến tổng tiền).");
+                throw new Exception("Số tiền giảm giá không hợp lệ (từ 0 đến tổng tiền).");
+
+            List<DongHoaDonDTO> cacDong = new List<DongHoaDonDTO>();
+            cacDong.AddRange(dongPhong);
+            cacDong.AddRange(dongDichVu);
 
             return new HoaDonDTO
             {
@@ -71,9 +88,9 @@ namespace QuanLyKhachSan.Services
                 TenKhach = khach.HoTen,
                 CCCD = khach.CCCD,
                 SDT = khach.SDT,
-                NgayNhan = cacPhong.Min(p => p.NgayNhanThucTe) ?? phieu.NgayNhanDuKien,
+                NgayNhan = ngayNhan,
                 NgayTra = thoiDiemTra,
-                CacDong = dongPhong.Concat(dongDichVu).ToList(),
+                CacDong = cacDong,
                 TienPhong = tienPhong,
                 TienDichVu = tienDichVu,
                 GiamGia = giamGia,
@@ -95,14 +112,16 @@ namespace QuanLyKhachSan.Services
         public HoaDonDTO ThanhToan(int maNV, int maDatPhong, decimal giamGia, string phuongThuc)
         {
             if (!HienThi.PhuongThucThanhToan.Contains(phuongThuc))
-                throw new NghiepVuException("Vui lòng chọn phương thức thanh toán.");
+                throw new Exception("Vui lòng chọn phương thức thanh toán.");
 
             using var db = new MyDbContext();
             using var tran = db.Database.BeginTransaction();
 
-            var phieu = db.DatPhong.Find(maDatPhong) ?? throw new NghiepVuException("Không tìm thấy phiếu đặt phòng.");
+            var phieu = db.DatPhong.Find(maDatPhong);
+
+            if (phieu == null) throw new Exception("Không tìm thấy phiếu đặt phòng.");
             if (phieu.TrangThai != TTDatPhong.DaNhan)
-                throw new NghiepVuException("Phiếu này không ở trạng thái đang ở nên không thể trả phòng.");
+                throw new Exception("Phiếu này không ở trạng thái đang ở nên không thể trả phòng.");
 
             DateTime bayGio = DateTime.Now;
             HoaDonDTO hd = TinhHoaDon(db, maDatPhong, giamGia, bayGio);
@@ -130,7 +149,8 @@ namespace QuanLyKhachSan.Services
 
             hd.MaHD = hoaDon.MaHD;
             hd.PhuongThucTT = phuongThuc;
-            hd.NhanVienLap = db.NhanVien.Find(maNV)?.HoTen ?? "";
+            var nhanVien = db.NhanVien.Find(maNV);
+            if (nhanVien != null) hd.NhanVienLap = nhanVien.HoTen;
             return hd;
         }
     }

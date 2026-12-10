@@ -47,19 +47,22 @@ namespace QuanLyKhachSan.Services
                 .ToList();
 
             // Đủ 12 tháng (tháng không có dữ liệu = 0)
-            return Enumerable.Range(1, 12).Select(t =>
+            List<LuotDatThangDTO> ketQua = new List<LuotDatThangDTO>();
+            for (int thang = 1; thang <= 12; thang++)
             {
-                var x = theoThang.FirstOrDefault(r => r.Thang == t);
-                int tong = x?.Tong ?? 0, huy = x?.Huy ?? 0;
-                return new LuotDatThangDTO
+                LuotDatThangDTO dong = new LuotDatThangDTO();
+                dong.Thang = thang;
+                var x = theoThang.FirstOrDefault(r => r.Thang == thang);
+                if (x != null)
                 {
-                    Thang = t,
-                    TongLuot = tong,
-                    HoanThanh = x?.HoanThanh ?? 0,
-                    DaHuy = huy,
-                    TyLeHuy = tong == 0 ? 0 : Math.Round(100.0 * huy / tong, 1)
-                };
-            }).ToList();
+                    dong.TongLuot = x.Tong;
+                    dong.HoanThanh = x.HoanThanh;
+                    dong.DaHuy = x.Huy;
+                    if (x.Tong > 0) dong.TyLeHuy = Math.Round(100.0 * x.Huy / x.Tong, 1);
+                }
+                ketQua.Add(dong);
+            }
+            return ketQua;
         }
 
         public List<int> LayCacNam()

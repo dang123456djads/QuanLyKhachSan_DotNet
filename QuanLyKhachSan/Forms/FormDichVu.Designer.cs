@@ -21,7 +21,6 @@ namespace QuanLyKhachSan.Forms
             txtDonViTinh = new TextBox();
             lblDonGia = new Label();
             numDonGia = new NumericUpDown();
-            chkKinhDoanh = new CheckBox();
             btnThem = new Button();
             btnSua = new Button();
             btnXoa = new Button();
@@ -29,9 +28,7 @@ namespace QuanLyKhachSan.Forms
             pnlTimKiem = new Panel();
             lblTim = new Label();
             txtTimKiem = new TextBox();
-            chkChiDangKD = new CheckBox();
             btnTim = new Button();
-            btnXuatExcel = new Button();
             dgvDichVu = new DataGridView();
             grpThongTin.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numDonGia).BeginInit();
@@ -48,7 +45,6 @@ namespace QuanLyKhachSan.Forms
             grpThongTin.Controls.Add(txtDonViTinh);
             grpThongTin.Controls.Add(lblDonGia);
             grpThongTin.Controls.Add(numDonGia);
-            grpThongTin.Controls.Add(chkKinhDoanh);
             grpThongTin.Controls.Add(btnThem);
             grpThongTin.Controls.Add(btnSua);
             grpThongTin.Controls.Add(btnXoa);
@@ -66,7 +62,7 @@ namespace QuanLyKhachSan.Forms
             lblTenDV.AutoSize = true;
             lblTenDV.Location = new Point(20, 35);
             lblTenDV.Name = "lblTenDV";
-            lblTenDV.Text = "Tên dịch vụ (*):";
+            lblTenDV.Text = "Tên dịch vụ:";
             //
             // txtTenDV
             //
@@ -81,7 +77,7 @@ namespace QuanLyKhachSan.Forms
             lblDonViTinh.AutoSize = true;
             lblDonViTinh.Location = new Point(20, 75);
             lblDonViTinh.Name = "lblDonViTinh";
-            lblDonViTinh.Text = "Đơn vị tính (*):";
+            lblDonViTinh.Text = "Đơn vị tính:";
             //
             // txtDonViTinh
             //
@@ -107,17 +103,6 @@ namespace QuanLyKhachSan.Forms
             numDonGia.Size = new Size(230, 30);
             numDonGia.TabIndex = 2;
             numDonGia.ThousandsSeparator = true;
-            //
-            // chkKinhDoanh
-            //
-            chkKinhDoanh.AutoSize = true;
-            chkKinhDoanh.Checked = true;
-            chkKinhDoanh.CheckState = CheckState.Checked;
-            chkKinhDoanh.Location = new Point(420, 34);
-            chkKinhDoanh.Name = "chkKinhDoanh";
-            chkKinhDoanh.TabIndex = 3;
-            chkKinhDoanh.Text = "Đang kinh doanh";
-            chkKinhDoanh.UseVisualStyleBackColor = true;
             //
             // btnThem
             //
@@ -163,9 +148,7 @@ namespace QuanLyKhachSan.Forms
             //
             pnlTimKiem.Controls.Add(lblTim);
             pnlTimKiem.Controls.Add(txtTimKiem);
-            pnlTimKiem.Controls.Add(chkChiDangKD);
             pnlTimKiem.Controls.Add(btnTim);
-            pnlTimKiem.Controls.Add(btnXuatExcel);
             pnlTimKiem.Dock = DockStyle.Top;
             pnlTimKiem.Location = new Point(0, 165);
             pnlTimKiem.Name = "pnlTimKiem";
@@ -188,34 +171,15 @@ namespace QuanLyKhachSan.Forms
             txtTimKiem.TabIndex = 0;
             txtTimKiem.KeyDown += txtTimKiem_KeyDown;
             //
-            // chkChiDangKD
-            //
-            chkChiDangKD.AutoSize = true;
-            chkChiDangKD.Location = new Point(325, 16);
-            chkChiDangKD.Name = "chkChiDangKD";
-            chkChiDangKD.TabIndex = 1;
-            chkChiDangKD.Text = "Chỉ dịch vụ đang kinh doanh";
-            chkChiDangKD.UseVisualStyleBackColor = true;
-            //
             // btnTim
             //
-            btnTim.Location = new Point(580, 12);
+            btnTim.Location = new Point(325, 12);
             btnTim.Name = "btnTim";
             btnTim.Size = new Size(90, 34);
-            btnTim.TabIndex = 2;
+            btnTim.TabIndex = 1;
             btnTim.Text = "Tìm";
             btnTim.UseVisualStyleBackColor = true;
             btnTim.Click += btnTim_Click;
-            //
-            // btnXuatExcel
-            //
-            btnXuatExcel.Location = new Point(680, 12);
-            btnXuatExcel.Name = "btnXuatExcel";
-            btnXuatExcel.Size = new Size(120, 34);
-            btnXuatExcel.TabIndex = 3;
-            btnXuatExcel.Text = "Xuất Excel";
-            btnXuatExcel.UseVisualStyleBackColor = true;
-            btnXuatExcel.Click += btnXuatExcel_Click;
             //
             // dgvDichVu
             //
@@ -257,7 +221,6 @@ namespace QuanLyKhachSan.Forms
         private TextBox txtDonViTinh;
         private Label lblDonGia;
         private NumericUpDown numDonGia;
-        private CheckBox chkKinhDoanh;
         private Button btnThem;
         private Button btnSua;
         private Button btnXoa;
@@ -265,9 +228,7 @@ namespace QuanLyKhachSan.Forms
         private Panel pnlTimKiem;
         private Label lblTim;
         private TextBox txtTimKiem;
-        private CheckBox chkChiDangKD;
         private Button btnTim;
-        private Button btnXuatExcel;
         private DataGridView dgvDichVu;
     }
 }

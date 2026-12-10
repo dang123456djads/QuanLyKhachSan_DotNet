@@ -46,18 +46,21 @@ namespace QuanLyKhachSan.Forms
             txtTenLoai.Focus();
         }
 
-        private ItemLoaiPhong DocForm() => new()
+        private ItemLoaiPhong DocForm()
         {
-            MaLoaiPhong = _maDangChon,
-            TenLoai = txtTenLoai.Text,
-            GiaTheoDem = numGia.Value,
-            SoNguoiToiDa = (int)numSoNguoi.Value,
-            MoTa = string.IsNullOrWhiteSpace(txtMoTa.Text) ? null : txtMoTa.Text.Trim()
-        };
+            ItemLoaiPhong loai = new ItemLoaiPhong();
+            loai.MaLoaiPhong = _maDangChon;
+            loai.TenLoai = txtTenLoai.Text;
+            loai.GiaTheoDem = numGia.Value;
+            loai.SoNguoiToiDa = (int)numSoNguoi.Value;
+            if (txtMoTa.Text.Trim() != "") loai.MoTa = txtMoTa.Text.Trim();
+            return loai;
+        }
 
         private void dgvLoaiPhong_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            var dong = GiaoDien.DongDangChon<LoaiPhongDTO>(dgvLoaiPhong);
+            LoaiPhongDTO? dong = null;
+            if (dgvLoaiPhong.CurrentRow != null) dong = dgvLoaiPhong.CurrentRow.DataBoundItem as LoaiPhongDTO;
             if (dong == null) return;
             _maDangChon = dong.MaLoaiPhong;
             txtTenLoai.Text = dong.TenLoai;
@@ -130,13 +133,17 @@ namespace QuanLyKhachSan.Forms
             TaiDuLieu();
         }
 
-        private void btnTim_Click(object sender, EventArgs e) => TaiDuLieu();
+        private void btnTim_Click(object sender, EventArgs e)
+
+        {
+
+            TaiDuLieu();
+
+        }
 
         private void txtTimKiem_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter) { TaiDuLieu(); e.SuppressKeyPress = true; }
         }
-
-        private void btnXuatExcel_Click(object sender, EventArgs e) => XuatExcel.TuLuoi(dgvLoaiPhong, "LoaiPhong");
     }
 }

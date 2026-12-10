@@ -17,7 +17,10 @@ namespace QuanLyKhachSan.Forms
         private int _maKHVuaThem;
 
         /// <summary>Mã khách vừa thêm (để màn hình Đặt phòng tự chọn khách đó).</summary>
-        public int MaKHVuaThem => _maKHVuaThem;
+        public int MaKHVuaThem
+        {
+            get { return _maKHVuaThem; }
+        }
 
         public FormKhachHang()
         {
@@ -48,7 +51,7 @@ namespace QuanLyKhachSan.Forms
                 if (!ds.Contains("Việt Nam")) ds.Insert(0, "Việt Nam");
 
                 cboQuocTich.Items.Clear();
-                cboQuocTich.Items.AddRange(ds.Cast<object>().ToArray());
+                foreach (string qt in ds) cboQuocTich.Items.Add(qt);
 
                 var dsLoc = new List<string> { "-- Tất cả quốc tịch --" };
                 dsLoc.AddRange(ds);
@@ -65,7 +68,9 @@ namespace QuanLyKhachSan.Forms
             try
             {
                 string? quocTich = cboLocQuocTich.SelectedIndex > 0 ? cboLocQuocTich.Text : null;
-                dgvKhachHang.DataSource = _service.LayDanhSach(txtTimKiem.Text, quocTich, cboSapXep.SelectedValue as string ?? "MoiNhat");
+                string sapXep = "MoiNhat";
+                if (cboSapXep.SelectedValue != null) sapXep = (string)cboSapXep.SelectedValue;
+                dgvKhachHang.DataSource = _service.LayDanhSach(txtTimKiem.Text, quocTich, sapXep);
             }
             catch (Exception ex)
             {
@@ -88,21 +93,24 @@ namespace QuanLyKhachSan.Forms
             txtHoTen.Focus();
         }
 
-        private ItemKhachHang DocForm() => new()
+        private ItemKhachHang DocForm()
         {
-            MaKH = _maDangChon,
-            HoTen = txtHoTen.Text,
-            CCCD = txtCCCD.Text,
-            SDT = txtSDT.Text,
-            Email = txtEmail.Text,
-            NgaySinh = dtpNgaySinh.Checked ? dtpNgaySinh.Value.Date : null,
-            GioiTinh = string.IsNullOrEmpty(cboGioiTinh.Text) ? null : cboGioiTinh.Text,
-            QuocTich = cboQuocTich.Text
-        };
+            ItemKhachHang kh = new ItemKhachHang();
+            kh.MaKH = _maDangChon;
+            kh.HoTen = txtHoTen.Text;
+            kh.CCCD = txtCCCD.Text;
+            kh.SDT = txtSDT.Text;
+            kh.Email = txtEmail.Text;
+            if (dtpNgaySinh.Checked) kh.NgaySinh = dtpNgaySinh.Value.Date;
+            if (cboGioiTinh.Text != "") kh.GioiTinh = cboGioiTinh.Text;
+            kh.QuocTich = cboQuocTich.Text;
+            return kh;
+        }
 
         private void dgvKhachHang_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            var kh = GiaoDien.DongDangChon<KhachHangDTO>(dgvKhachHang);
+            KhachHangDTO? kh = null;
+            if (dgvKhachHang.CurrentRow != null) kh = dgvKhachHang.CurrentRow.DataBoundItem as KhachHangDTO;
             if (kh == null) return;
             _maDangChon = kh.MaKH;
             txtHoTen.Text = kh.HoTen;
@@ -112,7 +120,8 @@ namespace QuanLyKhachSan.Forms
             cboQuocTich.Text = kh.QuocTich;
             dtpNgaySinh.Checked = kh.NgaySinh.HasValue;
             if (kh.NgaySinh.HasValue) dtpNgaySinh.Value = kh.NgaySinh.Value;
-            cboGioiTinh.SelectedItem = kh.GioiTinh ?? "";
+            if (kh.GioiTinh == null) cboGioiTinh.SelectedItem = "";
+            else cboGioiTinh.SelectedItem = kh.GioiTinh;
         }
 
         private void btnThem_Click(object sender, EventArgs e)
@@ -198,13 +207,17 @@ namespace QuanLyKhachSan.Forms
             TaiDuLieu();
         }
 
-        private void btnTim_Click(object sender, EventArgs e) => TaiDuLieu();
+        private void btnTim_Click(object sender, EventArgs e)
+
+        {
+
+            TaiDuLieu();
+
+        }
 
         private void txtTimKiem_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter) { TaiDuLieu(); e.SuppressKeyPress = true; }
         }
-
-        private void btnXuatExcel_Click(object sender, EventArgs e) => XuatExcel.TuLuoi(dgvKhachHang, "KhachHang");
     }
 }

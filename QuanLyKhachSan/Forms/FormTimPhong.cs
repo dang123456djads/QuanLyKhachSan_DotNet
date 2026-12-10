@@ -45,7 +45,8 @@ namespace QuanLyKhachSan.Forms
 
                 var ds = _service.TimPhongTrong(dtpTuNgay.Value, dtpDenNgay.Value, maLoai, (int)numSoNguoi.Value, giaToiDa);
                 dgvKetQua.DataSource = ds;
-                if (dgvKetQua.Columns["Chon"] is DataGridViewColumn cotChon) cotChon.Visible = false;
+                DataGridViewColumn? cotChon = dgvKetQua.Columns["Chon"];
+                if (cotChon != null) cotChon.Visible = false;
 
                 int soDem = (dtpDenNgay.Value.Date - dtpTuNgay.Value.Date).Days;
                 lblKetQua.Text = $"Tìm thấy {ds.Count} phòng trống\ncho {soDem} đêm.";

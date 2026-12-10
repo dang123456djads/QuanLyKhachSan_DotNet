@@ -19,7 +19,6 @@ namespace QuanLyKhachSan.Forms
             mnuHeThong = new ToolStripMenuItem();
             mnuTrangChu = new ToolStripMenuItem();
             mnuDoiMatKhau = new ToolStripMenuItem();
-            mnuSaoLuu = new ToolStripMenuItem();
             mnuTach1 = new ToolStripSeparator();
             mnuDangXuat = new ToolStripMenuItem();
             mnuThoat = new ToolStripMenuItem();
@@ -71,7 +70,7 @@ namespace QuanLyKhachSan.Forms
             //
             // mnuHeThong
             //
-            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuTrangChu, mnuDoiMatKhau, mnuSaoLuu, mnuTach1, mnuDangXuat, mnuThoat });
+            mnuHeThong.DropDownItems.AddRange(new ToolStripItem[] { mnuTrangChu, mnuDoiMatKhau, mnuTach1, mnuDangXuat, mnuThoat });
             mnuHeThong.Name = "mnuHeThong";
             mnuHeThong.Text = "Hệ thống";
             //
@@ -86,12 +85,6 @@ namespace QuanLyKhachSan.Forms
             mnuDoiMatKhau.Name = "mnuDoiMatKhau";
             mnuDoiMatKhau.Text = "Đổi mật khẩu";
             mnuDoiMatKhau.Click += mnuDoiMatKhau_Click;
-            //
-            // mnuSaoLuu
-            //
-            mnuSaoLuu.Name = "mnuSaoLuu";
-            mnuSaoLuu.Text = "Sao lưu / Phục hồi dữ liệu";
-            mnuSaoLuu.Click += mnuSaoLuu_Click;
             //
             // mnuTach1
             //
@@ -354,7 +347,6 @@ namespace QuanLyKhachSan.Forms
         private ToolStripMenuItem mnuHeThong;
         private ToolStripMenuItem mnuTrangChu;
         private ToolStripMenuItem mnuDoiMatKhau;
-        private ToolStripMenuItem mnuSaoLuu;
         private ToolStripSeparator mnuTach1;
         private ToolStripMenuItem mnuDangXuat;
         private ToolStripMenuItem mnuThoat;

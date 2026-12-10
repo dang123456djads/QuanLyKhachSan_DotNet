@@ -10,11 +10,28 @@ namespace QuanLyKhachSan.Utils
     {
         public static ItemNhanVien? NhanVien { get; set; }
 
-        public static int MaNV => NhanVien?.MaNV ?? 0;
-        public static bool LaAdmin => NhanVien?.VaiTro == VaiTroNV.Admin;
+        public static int MaNV
+        {
+            get
+            {
+                if (NhanVien == null) return 0;
+                return NhanVien.MaNV;
+            }
+        }
 
-        /// <summary>Kiểm tra nhân viên hiện tại có thuộc một trong các vai trò được phép hay không.</summary>
-        public static bool CoQuyen(params string[] vaiTro)
-            => NhanVien != null && vaiTro.Contains(NhanVien.VaiTro);
+        public static bool LaAdmin
+        {
+            get { return NhanVien != null && NhanVien.VaiTro == VaiTroNV.Admin; }
+        }
+
+        public static bool LaLeTan
+        {
+            get { return NhanVien != null && NhanVien.VaiTro == VaiTroNV.LeTan; }
+        }
+
+        public static bool LaKeToan
+        {
+            get { return NhanVien != null && NhanVien.VaiTro == VaiTroNV.KeToan; }
+        }
     }
 }

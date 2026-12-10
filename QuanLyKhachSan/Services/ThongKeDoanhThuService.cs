@@ -27,10 +27,19 @@ namespace QuanLyKhachSan.Services
                 })
                 .ToList();
 
-            // Bổ sung các tháng không có hóa đơn để đủ 12 cột
-            return Enumerable.Range(1, 12)
-                .Select(t => theoThang.FirstOrDefault(x => x.Thang == t) ?? new DoanhThuThangDTO { Thang = t })
-                .ToList();
+            // Bổ sung các tháng không có hóa đơn để đủ 12 tháng
+            List<DoanhThuThangDTO> ketQua = new List<DoanhThuThangDTO>();
+            for (int thang = 1; thang <= 12; thang++)
+            {
+                DoanhThuThangDTO? dong = theoThang.FirstOrDefault(x => x.Thang == thang);
+                if (dong == null)
+                {
+                    dong = new DoanhThuThangDTO();
+                    dong.Thang = thang;
+                }
+                ketQua.Add(dong);
+            }
+            return ketQua;
         }
 
         /// <summary>[LINQ - Truy vấn 2 bảng + Nhóm + Sắp xếp] Dịch vụ có doanh thu cao nhất trong năm.</summary>

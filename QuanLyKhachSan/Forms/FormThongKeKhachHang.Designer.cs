@@ -20,13 +20,10 @@ namespace QuanLyKhachSan.Forms
             lblTop = new Label();
             numTop = new NumericUpDown();
             btnXem = new Button();
-            btnXuatExcel = new Button();
             tabThongKe = new TabControl();
             tabTopKhach = new TabPage();
-            bieuDoTopKhach = new QuanLyKhachSan.Utils.BieuDoCot();
             dgvTopKhach = new DataGridView();
             tabLuotDat = new TabPage();
-            bieuDoLuotDat = new QuanLyKhachSan.Utils.BieuDoCot();
             dgvLuotDat = new DataGridView();
             pnlLoc.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numTop).BeginInit();
@@ -45,7 +42,6 @@ namespace QuanLyKhachSan.Forms
             pnlLoc.Controls.Add(lblTop);
             pnlLoc.Controls.Add(numTop);
             pnlLoc.Controls.Add(btnXem);
-            pnlLoc.Controls.Add(btnXuatExcel);
             pnlLoc.Dock = DockStyle.Top;
             pnlLoc.Location = new Point(0, 0);
             pnlLoc.Name = "pnlLoc";
@@ -97,16 +93,6 @@ namespace QuanLyKhachSan.Forms
             btnXem.UseVisualStyleBackColor = false;
             btnXem.Click += btnXem_Click;
             //
-            // btnXuatExcel
-            //
-            btnXuatExcel.Location = new Point(510, 13);
-            btnXuatExcel.Name = "btnXuatExcel";
-            btnXuatExcel.Size = new Size(120, 34);
-            btnXuatExcel.TabIndex = 3;
-            btnXuatExcel.Text = "Xuất Excel";
-            btnXuatExcel.UseVisualStyleBackColor = true;
-            btnXuatExcel.Click += btnXuatExcel_Click;
-            //
             // tabThongKe
             //
             tabThongKe.Controls.Add(tabTopKhach);
@@ -120,7 +106,6 @@ namespace QuanLyKhachSan.Forms
             //
             // tabTopKhach
             //
-            tabTopKhach.Controls.Add(bieuDoTopKhach);
             tabTopKhach.Controls.Add(dgvTopKhach);
             tabTopKhach.Location = new Point(4, 32);
             tabTopKhach.Name = "tabTopKhach";
@@ -129,17 +114,9 @@ namespace QuanLyKhachSan.Forms
             tabTopKhach.Text = "Top khách hàng chi tiêu";
             tabTopKhach.UseVisualStyleBackColor = true;
             //
-            // bieuDoTopKhach
-            //
-            bieuDoTopKhach.Dock = DockStyle.Fill;
-            bieuDoTopKhach.Location = new Point(0, 220);
-            bieuDoTopKhach.Name = "bieuDoTopKhach";
-            bieuDoTopKhach.Size = new Size(1092, 284);
-            bieuDoTopKhach.TabIndex = 1;
-            //
             // dgvTopKhach
             //
-            dgvTopKhach.Dock = DockStyle.Top;
+            dgvTopKhach.Dock = DockStyle.Fill;
             dgvTopKhach.Location = new Point(0, 0);
             dgvTopKhach.Name = "dgvTopKhach";
             dgvTopKhach.Size = new Size(1092, 220);
@@ -147,7 +124,6 @@ namespace QuanLyKhachSan.Forms
             //
             // tabLuotDat
             //
-            tabLuotDat.Controls.Add(bieuDoLuotDat);
             tabLuotDat.Controls.Add(dgvLuotDat);
             tabLuotDat.Location = new Point(4, 32);
             tabLuotDat.Name = "tabLuotDat";
@@ -156,17 +132,9 @@ namespace QuanLyKhachSan.Forms
             tabLuotDat.Text = "Lượt đặt / hủy theo tháng";
             tabLuotDat.UseVisualStyleBackColor = true;
             //
-            // bieuDoLuotDat
-            //
-            bieuDoLuotDat.Dock = DockStyle.Fill;
-            bieuDoLuotDat.Location = new Point(0, 220);
-            bieuDoLuotDat.Name = "bieuDoLuotDat";
-            bieuDoLuotDat.Size = new Size(1092, 284);
-            bieuDoLuotDat.TabIndex = 1;
-            //
             // dgvLuotDat
             //
-            dgvLuotDat.Dock = DockStyle.Top;
+            dgvLuotDat.Dock = DockStyle.Fill;
             dgvLuotDat.Location = new Point(0, 0);
             dgvLuotDat.Name = "dgvLuotDat";
             dgvLuotDat.Size = new Size(1092, 220);
@@ -203,13 +171,10 @@ namespace QuanLyKhachSan.Forms
         private Label lblTop;
         private NumericUpDown numTop;
         private Button btnXem;
-        private Button btnXuatExcel;
         private TabControl tabThongKe;
         private TabPage tabTopKhach;
-        private QuanLyKhachSan.Utils.BieuDoCot bieuDoTopKhach;
         private DataGridView dgvTopKhach;
         private TabPage tabLuotDat;
-        private QuanLyKhachSan.Utils.BieuDoCot bieuDoLuotDat;
         private DataGridView dgvLuotDat;
     }
 }

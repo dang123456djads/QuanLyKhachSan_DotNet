@@ -35,22 +35,14 @@ namespace QuanLyKhachSan.Forms
             {
                 var top = _service.TopKhachHang(nam, (int)numTop.Value);
                 dgvTopKhach.DataSource = top;
-                bieuDoTopKhach.DatDuLieu(top.Select(x => (x.HoTen, (double)x.TongChiTieu)), $"Top khách hàng chi tiêu năm {nam}");
 
                 var luot = _service.LuotDatTheoThang(nam);
                 dgvLuotDat.DataSource = luot;
-                bieuDoLuotDat.DatDuLieu(luot.Select(x => ("T" + x.Thang, (double)x.TongLuot)), $"Số lượt đặt phòng theo tháng năm {nam}", Color.FromArgb(34, 197, 94));
             }
             catch (Exception ex)
             {
                 ThongBao.XuLyLoi(ex);
             }
-        }
-
-        private void btnXuatExcel_Click(object sender, EventArgs e)
-        {
-            if (tabThongKe.SelectedTab == tabTopKhach) XuatExcel.TuLuoi(dgvTopKhach, "TopKhachHang");
-            else XuatExcel.TuLuoi(dgvLuotDat, "LuotDatTheoThang");
         }
     }
 }

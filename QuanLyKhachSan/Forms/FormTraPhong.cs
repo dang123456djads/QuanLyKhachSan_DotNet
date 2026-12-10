@@ -38,8 +38,13 @@ namespace QuanLyKhachSan.Forms
             {
                 // Gọi sang phần của Khánh
                 dgvDangO.DataSource = new DatPhongService().LayDangO();
-                foreach (var cot in new[] { "SDT", "NgayNhan", "SoDem", "TienCoc", "TrangThai", "ThoiGianDat", "GhiChu" })
-                    if (dgvDangO.Columns[cot] is DataGridViewColumn c) c.Visible = false;
+                // Ẩn bớt các cột không cần xem khi trả phòng
+                string[] cacCotAn = { "SDT", "NgayNhan", "SoDem", "TienCoc", "TrangThai", "ThoiGianDat", "GhiChu" };
+                foreach (string tenCot in cacCotAn)
+                {
+                    DataGridViewColumn? cot = dgvDangO.Columns[tenCot];
+                    if (cot != null) cot.Visible = false;
+                }
                 dgvDangO.ClearSelection();
                 XoaHoaDonTam();
             }
@@ -59,7 +64,8 @@ namespace QuanLyKhachSan.Forms
 
         private void dgvDangO_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            _phieuChon = GiaoDien.DongDangChon<DatPhongDTO>(dgvDangO);
+            _phieuChon = null;
+            if (dgvDangO.CurrentRow != null) _phieuChon = dgvDangO.CurrentRow.DataBoundItem as DatPhongDTO;
             if (_phieuChon == null) return;
             numGiamGia.Value = 0;
             btnInHoaDon.Enabled = false;
@@ -83,25 +89,31 @@ namespace QuanLyKhachSan.Forms
                 dgvChiTiet.DataSource = hd.CacDong;
                 HienTien(hd);
             }
-            catch (NghiepVuException ex)
-            {
-                ThongBao.CanhBao(ex.Message);
-                numGiamGia.Value = 0;
-            }
             catch (Exception ex)
             {
                 ThongBao.XuLyLoi(ex);
+                numGiamGia.Value = 0;
             }
         }
 
         private void HienTien(HoaDonDTO? hd)
         {
-            lblTienPhong.Text = $"Tiền phòng: {hd?.TienPhong ?? 0:N0} đ";
-            lblTienDichVu.Text = $"Tiền dịch vụ: {hd?.TienDichVu ?? 0:N0} đ";
-            lblGiam.Text = $"Giảm giá: -{hd?.GiamGia ?? 0:N0} đ";
-            lblTongTien.Text = $"Tổng tiền: {hd?.TongTien ?? 0:N0} đ";
-            lblTienCoc.Text = $"Đã cọc: -{hd?.TienCoc ?? 0:N0} đ";
-            decimal con = hd?.ConPhaiTra ?? 0;
+            // hd = null nghĩa là chưa chọn khách: hiện tất cả bằng 0
+            decimal tienPhong = 0, tienDichVu = 0, giamGia = 0, tongTien = 0, tienCoc = 0, con = 0;
+            if (hd != null)
+            {
+                tienPhong = hd.TienPhong;
+                tienDichVu = hd.TienDichVu;
+                giamGia = hd.GiamGia;
+                tongTien = hd.TongTien;
+                tienCoc = hd.TienCoc;
+                con = hd.ConPhaiTra;
+            }
+            lblTienPhong.Text = $"Tiền phòng: {tienPhong:N0} đ";
+            lblTienDichVu.Text = $"Tiền dịch vụ: {tienDichVu:N0} đ";
+            lblGiam.Text = $"Giảm giá: -{giamGia:N0} đ";
+            lblTongTien.Text = $"Tổng tiền: {tongTien:N0} đ";
+            lblTienCoc.Text = $"Đã cọc: -{tienCoc:N0} đ";
             lblConPhaiTra.Text = con >= 0 ? $"Còn phải trả: {con:N0} đ" : $"Hoàn lại khách: {-con:N0} đ";
         }
 
@@ -129,7 +141,13 @@ namespace QuanLyKhachSan.Forms
             }
         }
 
-        private void btnInHoaDon_Click(object sender, EventArgs e) => InHoaDon();
+        private void btnInHoaDon_Click(object sender, EventArgs e)
+
+        {
+
+            InHoaDon();
+
+        }
 
         /// <summary>Xem trước bản in hóa đơn (có thể in ra máy in hoặc "Microsoft Print to PDF").</summary>
         private void InHoaDon()
@@ -143,8 +161,9 @@ namespace QuanLyKhachSan.Forms
 
         private void VeHoaDon(object sender, PrintPageEventArgs e)
         {
-            var hd = _hoaDonDaLap!;
-            Graphics g = e.Graphics!;
+            if (_hoaDonDaLap == null || e.Graphics == null) return;
+            HoaDonDTO hd = _hoaDonDaLap;
+            Graphics g = e.Graphics;
             using var fTieuDe = new Font("Segoe UI", 16, FontStyle.Bold);
             using var fDam = new Font("Segoe UI", 10, FontStyle.Bold);
             using var fThuong = new Font("Segoe UI", 10);

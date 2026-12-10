@@ -88,8 +88,9 @@ namespace QuanLyKhachSan.Forms
 
                 // Chỉ cột "Chọn" được sửa
                 foreach (DataGridViewColumn cot in dgvPhongTrong.Columns)
-                    cot.ReadOnly = cot.DataPropertyName != nameof(PhongTrongDTO.Chon);
-                if (dgvPhongTrong.Columns["Chon"] is DataGridViewColumn cotChon) cotChon.FillWeight = 40;
+                    cot.ReadOnly = cot.DataPropertyName != "Chon";
+                DataGridViewColumn? cotChon = dgvPhongTrong.Columns["Chon"];
+                if (cotChon != null) cotChon.FillWeight = 40;
 
                 if (_dsPhongTrong.Count == 0) ThongBao.CanhBao("Không còn phòng trống phù hợp trong khoảng ngày này.");
                 CapNhatTamTinh();
@@ -115,7 +116,13 @@ namespace QuanLyKhachSan.Forms
             if (dgvPhongTrong.IsCurrentCellDirty) dgvPhongTrong.CommitEdit(DataGridViewDataErrorContexts.Commit);
         }
 
-        private void dgvPhongTrong_CellValueChanged(object sender, DataGridViewCellEventArgs e) => CapNhatTamTinh();
+        private void dgvPhongTrong_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+
+        {
+
+            CapNhatTamTinh();
+
+        }
 
         private void CapNhatTamTinh()
         {
@@ -170,6 +177,11 @@ namespace QuanLyKhachSan.Forms
             {
                 ThongBao.XuLyLoi(ex);
             }
+        }
+
+        private void lblHuongDan_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

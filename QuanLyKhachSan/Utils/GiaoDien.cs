@@ -25,15 +25,23 @@ namespace QuanLyKhachSan.Utils
             dgv.EnableHeadersVisualStyles = false;
             dgv.ColumnHeadersDefaultCellStyle.BackColor = MauChinh;
             dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = MauChinh;   // ô tiêu đề không đổi màu khi được chọn
             dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             dgv.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
             dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgv.ColumnHeadersHeight = 36;
-            dgv.AlternatingRowsDefaultCellStyle.BackColor = MauNen;
+            dgv.DefaultCellStyle.BackColor = Color.White;                      // mọi dòng cùng một màu nền
             dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(191, 219, 254);
             dgv.DefaultCellStyle.SelectionForeColor = Color.Black;
             dgv.RowTemplate.Height = 30;
-            dgv.DataBindingComplete += (s, e) => DinhDangCot(dgv);
+            dgv.DataBindingComplete += Dgv_DataBindingComplete;
+        }
+
+        // Mỗi lần bảng được gán dữ liệu mới thì định dạng lại các cột
+        private static void Dgv_DataBindingComplete(object? sender, DataGridViewBindingCompleteEventArgs e)
+        {
+            DataGridView? dgv = sender as DataGridView;
+            if (dgv != null) DinhDangCot(dgv);
         }
 
         /// <summary>Định dạng cột theo kiểu dữ liệu: tiền có dấu phân cách, ngày dd/MM/yyyy.</summary>
@@ -42,7 +50,10 @@ namespace QuanLyKhachSan.Utils
             foreach (DataGridViewColumn cot in dgv.Columns)
             {
                 if (cot.ValueType == null) continue;
-                Type kieu = Nullable.GetUnderlyingType(cot.ValueType) ?? cot.ValueType;
+                Type kieu = cot.ValueType;
+                // Cột kiểu decimal? / DateTime? thì lấy kiểu bên trong (decimal / DateTime)
+                Type? kieuBenTrong = Nullable.GetUnderlyingType(kieu);
+                if (kieuBenTrong != null) kieu = kieuBenTrong;
 
                 if (kieu == typeof(decimal))
                 {
@@ -66,9 +77,5 @@ namespace QuanLyKhachSan.Utils
                 }
             }
         }
-
-        /// <summary>Lấy đối tượng DTO của dòng đang chọn trong bảng (null nếu chưa chọn).</summary>
-        public static T? DongDangChon<T>(DataGridView dgv) where T : class
-            => dgv.CurrentRow?.DataBoundItem as T;
     }
 }

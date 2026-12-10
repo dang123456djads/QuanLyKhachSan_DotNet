@@ -35,11 +35,9 @@ namespace QuanLyKhachSan.Forms
             {
                 var theoThang = _service.DoanhThuTheoThang(nam);
                 dgvThang.DataSource = theoThang;
-                bieuDoThang.DatDuLieu(theoThang.Select(x => ("T" + x.Thang, (double)x.DoanhThu)), $"Doanh thu theo tháng năm {nam}");
 
                 var topDV = _service.TopDichVu(nam, 10);
                 dgvDichVu.DataSource = topDV;
-                bieuDoDichVu.DatDuLieu(topDV.Select(x => (x.TenDV, (double)x.DoanhThu)), $"Top dịch vụ theo doanh thu năm {nam}", Color.FromArgb(139, 92, 246));
 
                 // [LINQ - Tổng hợp trong bộ nhớ]
                 lblTongNam.Text = $"Năm {nam}: {theoThang.Sum(x => x.SoHoaDon):N0} hóa đơn  |  Doanh thu: {theoThang.Sum(x => x.DoanhThu):N0} đ";
@@ -48,12 +46,6 @@ namespace QuanLyKhachSan.Forms
             {
                 ThongBao.XuLyLoi(ex);
             }
-        }
-
-        private void btnXuatExcel_Click(object sender, EventArgs e)
-        {
-            if (tabThongKe.SelectedTab == tabThang) XuatExcel.TuLuoi(dgvThang, "DoanhThuTheoThang");
-            else XuatExcel.TuLuoi(dgvDichVu, "TopDichVu");
         }
     }
 }

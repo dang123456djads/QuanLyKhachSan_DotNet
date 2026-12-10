@@ -12,7 +12,10 @@ namespace QuanLyKhachSan.Forms
         private bool _dangXuat;
 
         /// <summary>true nếu người dùng chọn Đăng xuất (Program sẽ mở lại màn hình đăng nhập).</summary>
-        public bool DangXuat => _dangXuat;
+        public bool DangXuat
+        {
+            get { return _dangXuat; }
+        }
 
         public FormMain()
         {
@@ -21,7 +24,8 @@ namespace QuanLyKhachSan.Forms
 
         private void FormMain_Load(object sender, EventArgs e)
         {
-            var nv = Session.NhanVien!;
+            var nv = Session.NhanVien;
+            if (nv == null) return;
             lblNguoiDung.Text = $"Nhân viên: {nv.HoTen}  |  Vai trò: {HienThi.Ten(HienThi.VaiTro, nv.VaiTro)}";
             Text = $"Quản lý khách sạn - {nv.HoTen}";
             PhanQuyen();
@@ -39,10 +43,9 @@ namespace QuanLyKhachSan.Forms
         private void PhanQuyen()
         {
             bool admin = Session.LaAdmin;
-            bool leTan = Session.CoQuyen(VaiTroNV.Admin, VaiTroNV.LeTan);
-            bool keToan = Session.CoQuyen(VaiTroNV.Admin, VaiTroNV.KeToan);
+            bool leTan = Session.LaAdmin || Session.LaLeTan;
+            bool keToan = Session.LaAdmin || Session.LaKeToan;
 
-            mnuSaoLuu.Visible = admin;
             mnuLoaiPhong.Visible = admin;
             mnuPhong.Visible = admin;
             mnuDichVu.Visible = admin;
@@ -73,10 +76,12 @@ namespace QuanLyKhachSan.Forms
         {
             try
             {
-                _manHinhHienTai?.Dispose();
+                if (_manHinhHienTai != null) _manHinhHienTai.Dispose();
                 pnlNoiDung.Controls.Clear();
 
-                if (manHinh is Form f)
+                // Form con muốn nhúng vào Panel thì phải tắt TopLevel và bỏ viền
+                Form? f = manHinh as Form;
+                if (f != null)
                 {
                     f.TopLevel = false;
                     f.FormBorderStyle = FormBorderStyle.None;
@@ -94,7 +99,7 @@ namespace QuanLyKhachSan.Forms
             }
         }
 
-        /// <summary>Đăng xuất (cũng được gọi sau khi phục hồi dữ liệu).</summary>
+        /// <summary>Đăng xuất: đóng màn hình chính, Program sẽ mở lại màn hình đăng nhập.</summary>
         public void DangXuatHeThong()
         {
             _dangXuat = true;
@@ -102,7 +107,10 @@ namespace QuanLyKhachSan.Forms
         }
 
         // ================= HỆ THỐNG =================
-        private void mnuTrangChu_Click(object sender, EventArgs e) => MoManHinh(new UcSoDoPhong(), "SƠ ĐỒ PHÒNG");
+        private void mnuTrangChu_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new UcSoDoPhong(), "SƠ ĐỒ PHÒNG");
+        }
 
         private void mnuDoiMatKhau_Click(object sender, EventArgs e)
         {
@@ -110,14 +118,19 @@ namespace QuanLyKhachSan.Forms
             f.ShowDialog(this);
         }
 
-        private void mnuSaoLuu_Click(object sender, EventArgs e) => MoManHinh(new FormSaoLuu(), "SAO LƯU / PHỤC HỒI DỮ LIỆU");
 
         private void mnuDangXuat_Click(object sender, EventArgs e)
         {
             if (ThongBao.XacNhan("Bạn có muốn đăng xuất không?")) DangXuatHeThong();
         }
 
-        private void mnuThoat_Click(object sender, EventArgs e) => Close();
+        private void mnuThoat_Click(object sender, EventArgs e)
+
+        {
+
+            Close();
+
+        }
 
         private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
         {
@@ -126,23 +139,62 @@ namespace QuanLyKhachSan.Forms
         }
 
         // ================= DANH MỤC =================
-        private void mnuLoaiPhong_Click(object sender, EventArgs e) => MoManHinh(new FormLoaiPhong(), "QUẢN LÝ LOẠI PHÒNG");
-        private void mnuPhong_Click(object sender, EventArgs e) => MoManHinh(new FormPhong(), "QUẢN LÝ PHÒNG");
-        private void mnuDichVu_Click(object sender, EventArgs e) => MoManHinh(new FormDichVu(), "QUẢN LÝ DỊCH VỤ");
-        private void mnuKhachHang_Click(object sender, EventArgs e) => MoManHinh(new FormKhachHang(), "QUẢN LÝ KHÁCH HÀNG");
-        private void mnuNhanVien_Click(object sender, EventArgs e) => MoManHinh(new FormNhanVien(), "QUẢN LÝ NHÂN VIÊN");
+        private void mnuLoaiPhong_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormLoaiPhong(), "QUẢN LÝ LOẠI PHÒNG");
+        }
+        private void mnuPhong_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormPhong(), "QUẢN LÝ PHÒNG");
+        }
+        private void mnuDichVu_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormDichVu(), "QUẢN LÝ DỊCH VỤ");
+        }
+        private void mnuKhachHang_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormKhachHang(), "QUẢN LÝ KHÁCH HÀNG");
+        }
+        private void mnuNhanVien_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormNhanVien(), "QUẢN LÝ NHÂN VIÊN");
+        }
 
         // ================= NGHIỆP VỤ =================
-        private void mnuTimPhong_Click(object sender, EventArgs e) => MoManHinh(new FormTimPhong(), "TÌM PHÒNG TRỐNG");
-        private void mnuDatPhong_Click(object sender, EventArgs e) => MoManHinh(new FormDatPhong(), "ĐẶT PHÒNG");
-        private void mnuNhanPhong_Click(object sender, EventArgs e) => MoManHinh(new FormNhanPhong(), "NHẬN PHÒNG / THEO DÕI ĐẶT PHÒNG");
-        private void mnuGoiDichVu_Click(object sender, EventArgs e) => MoManHinh(new FormGoiDichVu(), "GỌI DỊCH VỤ");
-        private void mnuTraPhong_Click(object sender, EventArgs e) => MoManHinh(new FormTraPhong(), "TRẢ PHÒNG - THANH TOÁN");
+        private void mnuTimPhong_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormTimPhong(), "TÌM PHÒNG TRỐNG");
+        }
+        private void mnuDatPhong_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormDatPhong(), "ĐẶT PHÒNG");
+        }
+        private void mnuNhanPhong_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormNhanPhong(), "NHẬN PHÒNG / THEO DÕI ĐẶT PHÒNG");
+        }
+        private void mnuGoiDichVu_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormGoiDichVu(), "GỌI DỊCH VỤ");
+        }
+        private void mnuTraPhong_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormTraPhong(), "TRẢ PHÒNG - THANH TOÁN");
+        }
 
         // ================= THỐNG KÊ =================
-        private void mnuTKDoanhThu_Click(object sender, EventArgs e) => MoManHinh(new FormThongKeDoanhThu(), "THỐNG KÊ DOANH THU");
-        private void mnuTKPhong_Click(object sender, EventArgs e) => MoManHinh(new FormThongKePhong(), "THỐNG KÊ THEO LOẠI PHÒNG");
-        private void mnuTKKhachHang_Click(object sender, EventArgs e) => MoManHinh(new FormThongKeKhachHang(), "THỐNG KÊ KHÁCH HÀNG");
+        private void mnuTKDoanhThu_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormThongKeDoanhThu(), "THỐNG KÊ DOANH THU");
+        }
+        private void mnuTKPhong_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormThongKePhong(), "THỐNG KÊ THEO LOẠI PHÒNG");
+        }
+        private void mnuTKKhachHang_Click(object sender, EventArgs e)
+        {
+            MoManHinh(new FormThongKeKhachHang(), "THỐNG KÊ KHÁCH HÀNG");
+        }
 
         private void tmrDongHo_Tick(object sender, EventArgs e)
         {

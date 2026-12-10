@@ -31,7 +31,7 @@ Forms/      Giao diện WinForms (Form + Designer)   ──gọi──►  Servi
 Services/   Nghiệp vụ + truy vấn LINQ               ──dùng──► Models/MyDbContext
 Models/     Item*.cs ([Table],[Key]) + MyDbContext  ──EF──►   SQL Server
 DTO/        Lớp dữ liệu để hiển thị lên DataGridView
-Utils/      Dùng chung: thông báo, kiểm tra nhập, xuất Excel, biểu đồ, phiên đăng nhập
+Utils/      Dùng chung: thông báo, kiểm tra nhập, hằng số + hiển thị trạng thái, phiên đăng nhập
 ```
 
 - Service ném `NghiepVuException` khi dữ liệu sai hoặc vi phạm quy tắc nghiệp vụ.
@@ -45,14 +45,14 @@ Utils/      Dùng chung: thông báo, kiểm tra nhập, xuất Excel, biểu đ
 | **Bảng** | NhanVien, DichVu, SuDungDichVu, HoaDon | LoaiPhong, Phong | KhachHang, DatPhong, ChiTietDatPhong |
 | **Services** | NhanVienService, DichVuService, ThanhToanService, ThongKeDoanhThuService, TinhTien | LoaiPhongService, PhongService, ThongKePhongService | KhachHangService, DatPhongService, ThongKeKhachHangService, SaoLuuService |
 | **Forms** | FormLogin, FormMain, FormDoiMatKhau, FormNhanVien, FormDichVu, FormGoiDichVu, FormTraPhong, FormThongKeDoanhThu | FormLoaiPhong, FormPhong, FormTimPhong, UcSoDoPhong, FormThongKePhong | FormKhachHang, FormLichSuKhach, FormDatPhong, FormNhanPhong, FormThongKeKhachHang, FormSaoLuu |
-| **Utils** | CauHinh, ThongBao, Session, MaHoa | GiaoDien, XuatExcel | KiemTra |
+| **Utils** | CauHinh, ThongBao, Session, MaHoa | GiaoDien | KiemTra |
 
 Chỗ các phần gọi sang nhau:
 
 - `FormDatPhong` (Khánh) gọi `PhongService.TimPhongTrong()` (Nguyên).
 - `DatPhongService.TaoDatPhong()` (Khánh) gọi lại `TimPhongTrong()` để chặn đặt trùng phòng.
 - `FormTraPhong` (Đăng) gọi `DatPhongService.LayDangO()` (Khánh).
-- Mọi màn hình đều dùng `Session` (Đăng) và `GiaoDien`/`XuatExcel` (Nguyên).
+- Mọi màn hình đều dùng `Session` (Đăng) và `GiaoDien` (Nguyên).
 
 ## 4. LINQ dùng ở đâu (để trả lời khi bảo vệ)
 

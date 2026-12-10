@@ -22,7 +22,6 @@ namespace QuanLyKhachSan.DTO
         [DisplayName("Tên dịch vụ")] public string TenDV { get; set; } = "";
         [DisplayName("Đơn vị tính")] public string DonViTinh { get; set; } = "";
         [DisplayName("Đơn giá")] public decimal DonGia { get; set; }
-        [DisplayName("Đang kinh doanh")] public bool TrangThai { get; set; }
         [DisplayName("Số lần được gọi")] public int SoLanSuDung { get; set; }
     }
 
@@ -74,7 +73,10 @@ namespace QuanLyKhachSan.DTO
         public decimal GiamGia { get; set; }
         public decimal TongTien { get; set; }
         public decimal TienCoc { get; set; }
-        public decimal ConPhaiTra => TongTien - TienCoc;
+        public decimal ConPhaiTra
+        {
+            get { return TongTien - TienCoc; }
+        }
         public string PhuongThucTT { get; set; } = "";
         public string NhanVienLap { get; set; } = "";
         public DateTime NgayLap { get; set; }

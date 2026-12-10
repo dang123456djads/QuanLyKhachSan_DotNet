@@ -40,9 +40,9 @@ namespace QuanLyKhachSan.Forms
             ((System.ComponentModel.ISupportInitialize)numTienCoc).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvPhongTrong).BeginInit();
             SuspendLayout();
-            //
+            // 
             // grpThongTin
-            //
+            // 
             grpThongTin.BackColor = Color.White;
             grpThongTin.Controls.Add(lblKhach);
             grpThongTin.Controls.Add(cboKhachHang);
@@ -69,25 +69,27 @@ namespace QuanLyKhachSan.Forms
             grpThongTin.TabIndex = 0;
             grpThongTin.TabStop = false;
             grpThongTin.Text = "Thông tin đặt phòng";
-            //
+            // 
             // lblKhach
-            //
+            // 
             lblKhach.AutoSize = true;
             lblKhach.Location = new Point(20, 37);
             lblKhach.Name = "lblKhach";
-            lblKhach.Text = "Khách hàng (*):";
-            //
+            lblKhach.Size = new Size(143, 28);
+            lblKhach.TabIndex = 0;
+            lblKhach.Text = "Khách hàng:";
+            // 
             // cboKhachHang
-            //
+            // 
             cboKhachHang.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             cboKhachHang.AutoCompleteSource = AutoCompleteSource.ListItems;
             cboKhachHang.Location = new Point(140, 33);
             cboKhachHang.Name = "cboKhachHang";
-            cboKhachHang.Size = new Size(340, 31);
+            cboKhachHang.Size = new Size(340, 36);
             cboKhachHang.TabIndex = 0;
-            //
+            // 
             // btnKhachMoi
-            //
+            // 
             btnKhachMoi.Location = new Point(490, 31);
             btnKhachMoi.Name = "btnKhachMoi";
             btnKhachMoi.Size = new Size(140, 34);
@@ -95,75 +97,83 @@ namespace QuanLyKhachSan.Forms
             btnKhachMoi.Text = "+ Khách mới";
             btnKhachMoi.UseVisualStyleBackColor = true;
             btnKhachMoi.Click += btnKhachMoi_Click;
-            //
+            // 
             // lblNgayNhan
-            //
+            // 
             lblNgayNhan.AutoSize = true;
             lblNgayNhan.Location = new Point(20, 78);
             lblNgayNhan.Name = "lblNgayNhan";
+            lblNgayNhan.Size = new Size(111, 28);
+            lblNgayNhan.TabIndex = 2;
             lblNgayNhan.Text = "Ngày nhận:";
-            //
+            // 
             // dtpNgayNhan
-            //
+            // 
             dtpNgayNhan.CustomFormat = "dd/MM/yyyy";
             dtpNgayNhan.Format = DateTimePickerFormat.Custom;
             dtpNgayNhan.Location = new Point(140, 74);
             dtpNgayNhan.Name = "dtpNgayNhan";
-            dtpNgayNhan.Size = new Size(150, 30);
+            dtpNgayNhan.Size = new Size(150, 34);
             dtpNgayNhan.TabIndex = 2;
             dtpNgayNhan.ValueChanged += dtpNgay_ValueChanged;
-            //
+            // 
             // lblNgayTra
-            //
+            // 
             lblNgayTra.AutoSize = true;
             lblNgayTra.Location = new Point(305, 78);
             lblNgayTra.Name = "lblNgayTra";
+            lblNgayTra.Size = new Size(92, 28);
+            lblNgayTra.TabIndex = 3;
             lblNgayTra.Text = "Ngày trả:";
-            //
+            // 
             // dtpNgayTra
-            //
+            // 
             dtpNgayTra.CustomFormat = "dd/MM/yyyy";
             dtpNgayTra.Format = DateTimePickerFormat.Custom;
             dtpNgayTra.Location = new Point(390, 74);
             dtpNgayTra.Name = "dtpNgayTra";
-            dtpNgayTra.Size = new Size(150, 30);
+            dtpNgayTra.Size = new Size(150, 34);
             dtpNgayTra.TabIndex = 3;
             dtpNgayTra.ValueChanged += dtpNgay_ValueChanged;
-            //
+            // 
             // lblLoai
-            //
+            // 
             lblLoai.AutoSize = true;
             lblLoai.Location = new Point(20, 119);
             lblLoai.Name = "lblLoai";
+            lblLoai.Size = new Size(115, 28);
+            lblLoai.TabIndex = 4;
             lblLoai.Text = "Loại phòng:";
-            //
+            // 
             // cboLoaiPhong
-            //
+            // 
             cboLoaiPhong.DropDownStyle = ComboBoxStyle.DropDownList;
             cboLoaiPhong.Location = new Point(140, 115);
             cboLoaiPhong.Name = "cboLoaiPhong";
-            cboLoaiPhong.Size = new Size(200, 31);
+            cboLoaiPhong.Size = new Size(200, 36);
             cboLoaiPhong.TabIndex = 4;
-            //
+            // 
             // lblSoNguoi
-            //
+            // 
             lblSoNguoi.AutoSize = true;
             lblSoNguoi.Location = new Point(355, 119);
             lblSoNguoi.Name = "lblSoNguoi";
+            lblSoNguoi.Size = new Size(96, 28);
+            lblSoNguoi.TabIndex = 5;
             lblSoNguoi.Text = "Số người:";
-            //
+            // 
             // numSoNguoi
-            //
+            // 
             numSoNguoi.Location = new Point(440, 115);
             numSoNguoi.Maximum = new decimal(new int[] { 10, 0, 0, 0 });
             numSoNguoi.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             numSoNguoi.Name = "numSoNguoi";
-            numSoNguoi.Size = new Size(60, 30);
+            numSoNguoi.Size = new Size(60, 34);
             numSoNguoi.TabIndex = 5;
             numSoNguoi.Value = new decimal(new int[] { 1, 0, 0, 0 });
-            //
+            // 
             // btnTimPhong
-            //
+            // 
             btnTimPhong.Location = new Point(510, 113);
             btnTimPhong.Name = "btnTimPhong";
             btnTimPhong.Size = new Size(160, 34);
@@ -171,51 +181,56 @@ namespace QuanLyKhachSan.Forms
             btnTimPhong.Text = "Tìm phòng trống";
             btnTimPhong.UseVisualStyleBackColor = true;
             btnTimPhong.Click += btnTimPhong_Click;
-            //
+            // 
             // lblTienCoc
-            //
+            // 
             lblTienCoc.AutoSize = true;
             lblTienCoc.Location = new Point(20, 161);
             lblTienCoc.Name = "lblTienCoc";
+            lblTienCoc.Size = new Size(87, 28);
+            lblTienCoc.TabIndex = 7;
             lblTienCoc.Text = "Tiền cọc:";
-            //
+            // 
             // numTienCoc
-            //
+            // 
             numTienCoc.Increment = new decimal(new int[] { 100000, 0, 0, 0 });
             numTienCoc.Location = new Point(140, 157);
             numTienCoc.Maximum = new decimal(new int[] { 1000000000, 0, 0, 0 });
             numTienCoc.Name = "numTienCoc";
-            numTienCoc.Size = new Size(200, 30);
+            numTienCoc.Size = new Size(200, 34);
             numTienCoc.TabIndex = 7;
             numTienCoc.ThousandsSeparator = true;
-            //
+            // 
             // lblGhiChu
-            //
+            // 
             lblGhiChu.AutoSize = true;
             lblGhiChu.Location = new Point(355, 161);
             lblGhiChu.Name = "lblGhiChu";
+            lblGhiChu.Size = new Size(82, 28);
+            lblGhiChu.TabIndex = 8;
             lblGhiChu.Text = "Ghi chú:";
-            //
+            // 
             // txtGhiChu
-            //
+            // 
             txtGhiChu.Location = new Point(440, 157);
             txtGhiChu.MaxLength = 200;
             txtGhiChu.Name = "txtGhiChu";
-            txtGhiChu.Size = new Size(230, 30);
+            txtGhiChu.Size = new Size(230, 34);
             txtGhiChu.TabIndex = 8;
-            //
+            // 
             // lblTamTinh
-            //
+            // 
             lblTamTinh.BackColor = Color.FromArgb(239, 246, 255);
             lblTamTinh.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblTamTinh.Location = new Point(700, 30);
             lblTamTinh.Name = "lblTamTinh";
             lblTamTinh.Padding = new Padding(8);
             lblTamTinh.Size = new Size(360, 110);
+            lblTamTinh.TabIndex = 9;
             lblTamTinh.Text = "Chưa chọn phòng";
-            //
+            // 
             // btnDatPhong
-            //
+            // 
             btnDatPhong.BackColor = Color.FromArgb(37, 99, 235);
             btnDatPhong.FlatStyle = FlatStyle.Flat;
             btnDatPhong.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -227,30 +242,34 @@ namespace QuanLyKhachSan.Forms
             btnDatPhong.Text = "Xác nhận đặt phòng";
             btnDatPhong.UseVisualStyleBackColor = false;
             btnDatPhong.Click += btnDatPhong_Click;
-            //
+            // 
             // lblHuongDan
-            //
+            // 
             lblHuongDan.Dock = DockStyle.Top;
             lblHuongDan.ForeColor = Color.FromArgb(75, 85, 99);
             lblHuongDan.Location = new Point(0, 205);
             lblHuongDan.Name = "lblHuongDan";
             lblHuongDan.Padding = new Padding(10, 0, 0, 0);
             lblHuongDan.Size = new Size(1100, 34);
+            lblHuongDan.TabIndex = 2;
             lblHuongDan.Text = "Bấm \"Tìm phòng trống\" rồi đánh dấu cột \"Chọn\" cho các phòng muốn đặt (có thể chọn nhiều phòng).";
             lblHuongDan.TextAlign = ContentAlignment.MiddleLeft;
-            //
+            lblHuongDan.Click += lblHuongDan_Click;
+            // 
             // dgvPhongTrong
-            //
+            // 
+            dgvPhongTrong.ColumnHeadersHeight = 34;
             dgvPhongTrong.Dock = DockStyle.Fill;
             dgvPhongTrong.Location = new Point(0, 239);
             dgvPhongTrong.Name = "dgvPhongTrong";
+            dgvPhongTrong.RowHeadersWidth = 62;
             dgvPhongTrong.Size = new Size(1100, 361);
             dgvPhongTrong.TabIndex = 1;
             dgvPhongTrong.CellValueChanged += dgvPhongTrong_CellValueChanged;
             dgvPhongTrong.CurrentCellDirtyStateChanged += dgvPhongTrong_CurrentCellDirtyStateChanged;
-            //
+            // 
             // FormDatPhong
-            //
+            // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.FromArgb(243, 246, 252);

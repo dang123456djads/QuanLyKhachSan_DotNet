@@ -18,14 +18,11 @@ namespace QuanLyKhachSan.Forms
             lblNam = new Label();
             cboNam = new ComboBox();
             btnXem = new Button();
-            btnXuatExcel = new Button();
             lblTongNam = new Label();
             tabThongKe = new TabControl();
             tabThang = new TabPage();
-            bieuDoThang = new QuanLyKhachSan.Utils.BieuDoCot();
             dgvThang = new DataGridView();
             tabDichVu = new TabPage();
-            bieuDoDichVu = new QuanLyKhachSan.Utils.BieuDoCot();
             dgvDichVu = new DataGridView();
             pnlLoc.SuspendLayout();
             tabThongKe.SuspendLayout();
@@ -41,7 +38,6 @@ namespace QuanLyKhachSan.Forms
             pnlLoc.Controls.Add(lblNam);
             pnlLoc.Controls.Add(cboNam);
             pnlLoc.Controls.Add(btnXem);
-            pnlLoc.Controls.Add(btnXuatExcel);
             pnlLoc.Controls.Add(lblTongNam);
             pnlLoc.Dock = DockStyle.Top;
             pnlLoc.Location = new Point(0, 0);
@@ -77,16 +73,6 @@ namespace QuanLyKhachSan.Forms
             btnXem.UseVisualStyleBackColor = false;
             btnXem.Click += btnXem_Click;
             //
-            // btnXuatExcel
-            //
-            btnXuatExcel.Location = new Point(310, 13);
-            btnXuatExcel.Name = "btnXuatExcel";
-            btnXuatExcel.Size = new Size(120, 34);
-            btnXuatExcel.TabIndex = 2;
-            btnXuatExcel.Text = "Xuất Excel";
-            btnXuatExcel.UseVisualStyleBackColor = true;
-            btnXuatExcel.Click += btnXuatExcel_Click;
-            //
             // lblTongNam
             //
             lblTongNam.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
@@ -109,7 +95,6 @@ namespace QuanLyKhachSan.Forms
             //
             // tabThang
             //
-            tabThang.Controls.Add(bieuDoThang);
             tabThang.Controls.Add(dgvThang);
             tabThang.Location = new Point(4, 32);
             tabThang.Name = "tabThang";
@@ -118,17 +103,9 @@ namespace QuanLyKhachSan.Forms
             tabThang.Text = "Doanh thu theo tháng";
             tabThang.UseVisualStyleBackColor = true;
             //
-            // bieuDoThang
-            //
-            bieuDoThang.Dock = DockStyle.Fill;
-            bieuDoThang.Location = new Point(0, 220);
-            bieuDoThang.Name = "bieuDoThang";
-            bieuDoThang.Size = new Size(1092, 284);
-            bieuDoThang.TabIndex = 1;
-            //
             // dgvThang
             //
-            dgvThang.Dock = DockStyle.Top;
+            dgvThang.Dock = DockStyle.Fill;
             dgvThang.Location = new Point(0, 0);
             dgvThang.Name = "dgvThang";
             dgvThang.Size = new Size(1092, 220);
@@ -136,7 +113,6 @@ namespace QuanLyKhachSan.Forms
             //
             // tabDichVu
             //
-            tabDichVu.Controls.Add(bieuDoDichVu);
             tabDichVu.Controls.Add(dgvDichVu);
             tabDichVu.Location = new Point(4, 32);
             tabDichVu.Name = "tabDichVu";
@@ -145,17 +121,9 @@ namespace QuanLyKhachSan.Forms
             tabDichVu.Text = "Dịch vụ bán chạy";
             tabDichVu.UseVisualStyleBackColor = true;
             //
-            // bieuDoDichVu
-            //
-            bieuDoDichVu.Dock = DockStyle.Fill;
-            bieuDoDichVu.Location = new Point(0, 220);
-            bieuDoDichVu.Name = "bieuDoDichVu";
-            bieuDoDichVu.Size = new Size(1092, 284);
-            bieuDoDichVu.TabIndex = 1;
-            //
             // dgvDichVu
             //
-            dgvDichVu.Dock = DockStyle.Top;
+            dgvDichVu.Dock = DockStyle.Fill;
             dgvDichVu.Location = new Point(0, 0);
             dgvDichVu.Name = "dgvDichVu";
             dgvDichVu.Size = new Size(1092, 220);
@@ -189,14 +157,11 @@ namespace QuanLyKhachSan.Forms
         private Label lblNam;
         private ComboBox cboNam;
         private Button btnXem;
-        private Button btnXuatExcel;
         private Label lblTongNam;
         private TabControl tabThongKe;
         private TabPage tabThang;
-        private QuanLyKhachSan.Utils.BieuDoCot bieuDoThang;
         private DataGridView dgvThang;
         private TabPage tabDichVu;
-        private QuanLyKhachSan.Utils.BieuDoCot bieuDoDichVu;
         private DataGridView dgvDichVu;
     }
 }

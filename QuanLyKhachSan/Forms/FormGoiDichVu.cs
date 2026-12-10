@@ -24,7 +24,7 @@ namespace QuanLyKhachSan.Forms
             {
                 cboDichVu.DisplayMember = "TenDV";
                 cboDichVu.ValueMember = "MaDV";
-                cboDichVu.DataSource = _service.LayDangKinhDoanh();
+                cboDichVu.DataSource = _service.LayTatCa();
                 dgvPhongDangO.DataSource = _service.LayPhongDangO();
                 dgvPhongDangO.ClearSelection();
             }
@@ -36,7 +36,8 @@ namespace QuanLyKhachSan.Forms
 
         private void dgvPhongDangO_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            _phongChon = GiaoDien.DongDangChon<PhongDangODTO>(dgvPhongDangO);
+            _phongChon = null;
+            if (dgvPhongDangO.CurrentRow != null) _phongChon = dgvPhongDangO.CurrentRow.DataBoundItem as PhongDangODTO;
             if (_phongChon == null) return;
             lblPhongChon.Text = $"Phòng {_phongChon.SoPhong} - {_phongChon.KhachHang}";
             TaiDichVuDaDung();
@@ -59,7 +60,8 @@ namespace QuanLyKhachSan.Forms
 
         private void cboDichVu_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cboDichVu.SelectedItem is ItemDichVu dv)
+            ItemDichVu? dv = cboDichVu.SelectedItem as ItemDichVu;
+            if (dv != null)
                 lblDonGia.Text = $"Đơn giá: {dv.DonGia:N0} đ / {dv.DonViTinh}";
         }
 
@@ -89,7 +91,8 @@ namespace QuanLyKhachSan.Forms
 
         private void btnXoaDV_Click(object sender, EventArgs e)
         {
-            var dong = GiaoDien.DongDangChon<SuDungDichVuDTO>(dgvDaDung);
+            SuDungDichVuDTO? dong = null;
+            if (dgvDaDung.CurrentRow != null) dong = dgvDaDung.CurrentRow.DataBoundItem as SuDungDichVuDTO;
             if (dong == null)
             {
                 ThongBao.CanhBao("Vui lòng chọn dòng dịch vụ cần xóa.");

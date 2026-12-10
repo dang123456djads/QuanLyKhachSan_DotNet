@@ -40,12 +40,12 @@ namespace QuanLyKhachSan.Services
             });
 
             // [LINQ - Sắp xếp]
-            ds = sapXep switch
-            {
-                "TenAZ" => ds.OrderBy(x => x.HoTen),
-                "LuuTruNhieu" => ds.OrderByDescending(x => x.SoLanLuuTru).ThenBy(x => x.HoTen),
-                _ => ds.OrderByDescending(x => x.MaKH)   // mới thêm gần nhất
-            };
+            if (sapXep == "TenAZ")
+                ds = ds.OrderBy(x => x.HoTen);
+            else if (sapXep == "LuuTruNhieu")
+                ds = ds.OrderByDescending(x => x.SoLanLuuTru).ThenBy(x => x.HoTen);
+            else
+                ds = ds.OrderByDescending(x => x.MaKH);   // mới thêm gần nhất
             return ds.ToList();
         }
 
@@ -78,7 +78,7 @@ namespace QuanLyKhachSan.Services
             KiemTraHopLe(kh);
             using var db = new MyDbContext();
             if (db.KhachHang.Any(k => k.CCCD == kh.CCCD))
-                throw new NghiepVuException($"CCCD/Hộ chiếu {kh.CCCD} đã tồn tại.");
+                throw new Exception($"CCCD/Hộ chiếu {kh.CCCD} đã tồn tại.");
             db.KhachHang.Add(kh);
             db.SaveChanges();
             return kh.MaKH;
@@ -89,9 +89,10 @@ namespace QuanLyKhachSan.Services
         {
             KiemTraHopLe(kh);
             using var db = new MyDbContext();
-            var cu = db.KhachHang.Find(kh.MaKH) ?? throw new NghiepVuException("Khách hàng không còn tồn tại.");
+            var cu = db.KhachHang.Find(kh.MaKH);
+            if (cu == null) throw new Exception("Khách hàng không còn tồn tại.");
             if (db.KhachHang.Any(k => k.CCCD == kh.CCCD && k.MaKH != kh.MaKH))
-                throw new NghiepVuException($"CCCD/Hộ chiếu {kh.CCCD} đã thuộc về khách khác.");
+                throw new Exception($"CCCD/Hộ chiếu {kh.CCCD} đã thuộc về khách khác.");
 
             cu.HoTen = kh.HoTen;
             cu.CCCD = kh.CCCD;
@@ -107,9 +108,10 @@ namespace QuanLyKhachSan.Services
         public void Xoa(int maKH)
         {
             using var db = new MyDbContext();
-            var kh = db.KhachHang.Find(maKH) ?? throw new NghiepVuException("Khách hàng không còn tồn tại.");
+            var kh = db.KhachHang.Find(maKH);
+            if (kh == null) throw new Exception("Khách hàng không còn tồn tại.");
             if (db.DatPhong.Any(d => d.MaKH == maKH))
-                throw new NghiepVuException($"Khách {kh.HoTen} đã có lịch sử đặt phòng, không thể xóa.");
+                throw new Exception($"Khách {kh.HoTen} đã có lịch sử đặt phòng, không thể xóa.");
             db.KhachHang.Remove(kh);
             db.SaveChanges();
         }
@@ -131,21 +133,21 @@ namespace QuanLyKhachSan.Services
 
             bool laNguoiViet = kh.QuocTich == "Việt Nam";
             if (laNguoiViet && !KiemTra.LaCCCD(kh.CCCD))
-                throw new NghiepVuException("CCCD của khách Việt Nam phải gồm đúng 12 chữ số.");
+                throw new Exception("CCCD của khách Việt Nam phải gồm đúng 12 chữ số.");
             if (!laNguoiViet && !KiemTra.LaHoChieu(kh.CCCD))
-                throw new NghiepVuException("Số hộ chiếu phải gồm 6-12 ký tự chữ hoặc số.");
+                throw new Exception("Số hộ chiếu phải gồm 6-12 ký tự chữ hoặc số.");
             if (laNguoiViet && !KiemTra.LaSDTVietNam(kh.SDT))
-                throw new NghiepVuException("Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.");
+                throw new Exception("Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.");
             if (!laNguoiViet && !KiemTra.LaSDTQuocTe(kh.SDT))
-                throw new NghiepVuException("Số điện thoại quốc tế không hợp lệ (8-14 chữ số, có thể có dấu +).");
+                throw new Exception("Số điện thoại quốc tế không hợp lệ (8-14 chữ số, có thể có dấu +).");
             if (kh.Email != null && !KiemTra.LaEmail(kh.Email))
-                throw new NghiepVuException("Email không đúng định dạng.");
+                throw new Exception("Email không đúng định dạng.");
             if (kh.NgaySinh.HasValue)
             {
                 if (kh.NgaySinh.Value.Date > DateTime.Today.AddYears(-16))
-                    throw new NghiepVuException("Khách đứng tên phải từ 16 tuổi trở lên.");
+                    throw new Exception("Khách đứng tên phải từ 16 tuổi trở lên.");
                 if (kh.NgaySinh.Value.Year < 1900)
-                    throw new NghiepVuException("Ngày sinh không hợp lệ.");
+                    throw new Exception("Ngày sinh không hợp lệ.");
             }
         }
     }

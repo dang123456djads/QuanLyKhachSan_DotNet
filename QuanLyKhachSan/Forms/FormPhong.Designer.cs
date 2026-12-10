@@ -36,7 +36,6 @@ namespace QuanLyKhachSan.Forms
             cboLocTrangThai = new ComboBox();
             cboSapXep = new ComboBox();
             btnTim = new Button();
-            btnXuatExcel = new Button();
             pnlPhanTrang = new Panel();
             btnTruoc = new Button();
             lblTrang = new Label();
@@ -80,7 +79,7 @@ namespace QuanLyKhachSan.Forms
             lblSoPhong.AutoSize = true;
             lblSoPhong.Location = new Point(20, 35);
             lblSoPhong.Name = "lblSoPhong";
-            lblSoPhong.Text = "Số phòng (*):";
+            lblSoPhong.Text = "Số phòng:";
             //
             // txtSoPhong
             //
@@ -112,7 +111,7 @@ namespace QuanLyKhachSan.Forms
             lblLoaiPhong.AutoSize = true;
             lblLoaiPhong.Location = new Point(20, 115);
             lblLoaiPhong.Name = "lblLoaiPhong";
-            lblLoaiPhong.Text = "Loại phòng (*):";
+            lblLoaiPhong.Text = "Loại phòng:";
             //
             // cboLoaiPhong
             //
@@ -201,7 +200,6 @@ namespace QuanLyKhachSan.Forms
             pnlTimKiem.Controls.Add(cboLocTrangThai);
             pnlTimKiem.Controls.Add(cboSapXep);
             pnlTimKiem.Controls.Add(btnTim);
-            pnlTimKiem.Controls.Add(btnXuatExcel);
             pnlTimKiem.Dock = DockStyle.Top;
             pnlTimKiem.Location = new Point(0, 165);
             pnlTimKiem.Name = "pnlTimKiem";
@@ -257,16 +255,6 @@ namespace QuanLyKhachSan.Forms
             btnTim.Text = "Tìm";
             btnTim.UseVisualStyleBackColor = true;
             btnTim.Click += btnTim_Click;
-            //
-            // btnXuatExcel
-            //
-            btnXuatExcel.Location = new Point(930, 12);
-            btnXuatExcel.Name = "btnXuatExcel";
-            btnXuatExcel.Size = new Size(120, 34);
-            btnXuatExcel.TabIndex = 5;
-            btnXuatExcel.Text = "Xuất Excel";
-            btnXuatExcel.UseVisualStyleBackColor = true;
-            btnXuatExcel.Click += btnXuatExcel_Click;
             //
             // pnlPhanTrang
             //
@@ -373,7 +361,6 @@ namespace QuanLyKhachSan.Forms
         private ComboBox cboLocTrangThai;
         private ComboBox cboSapXep;
         private Button btnTim;
-        private Button btnXuatExcel;
         private Panel pnlPhanTrang;
         private Button btnTruoc;
         private Label lblTrang;

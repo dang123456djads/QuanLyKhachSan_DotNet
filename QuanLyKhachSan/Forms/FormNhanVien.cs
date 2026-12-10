@@ -50,19 +50,23 @@ namespace QuanLyKhachSan.Forms
             txtHoTen.Focus();
         }
 
-        private ItemNhanVien DocForm() => new()
+        private ItemNhanVien DocForm()
         {
-            MaNV = _maDangChon,
-            HoTen = txtHoTen.Text,
-            TenDangNhap = txtTenDangNhap.Text,
-            VaiTro = cboVaiTro.SelectedValue as string ?? "",
-            SDT = txtSDT.Text,
-            TrangThai = chkDangLam.Checked
-        };
+            ItemNhanVien nv = new ItemNhanVien();
+            nv.MaNV = _maDangChon;
+            nv.HoTen = txtHoTen.Text;
+            nv.TenDangNhap = txtTenDangNhap.Text;
+            nv.VaiTro = "";
+            if (cboVaiTro.SelectedValue != null) nv.VaiTro = (string)cboVaiTro.SelectedValue;
+            nv.SDT = txtSDT.Text;
+            nv.TrangThai = chkDangLam.Checked;
+            return nv;
+        }
 
         private void dgvNhanVien_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            var nv = GiaoDien.DongDangChon<NhanVienDTO>(dgvNhanVien);
+            NhanVienDTO? nv = null;
+            if (dgvNhanVien.CurrentRow != null) nv = dgvNhanVien.CurrentRow.DataBoundItem as NhanVienDTO;
             if (nv == null) return;
             _maDangChon = nv.MaNV;
             txtHoTen.Text = nv.HoTen;
@@ -137,13 +141,17 @@ namespace QuanLyKhachSan.Forms
             TaiDuLieu();
         }
 
-        private void btnTim_Click(object sender, EventArgs e) => TaiDuLieu();
+        private void btnTim_Click(object sender, EventArgs e)
+
+        {
+
+            TaiDuLieu();
+
+        }
 
         private void txtTimKiem_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter) { TaiDuLieu(); e.SuppressKeyPress = true; }
         }
-
-        private void btnXuatExcel_Click(object sender, EventArgs e) => XuatExcel.TuLuoi(dgvNhanVien, "NhanVien");
     }
 }

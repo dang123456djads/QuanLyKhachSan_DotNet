@@ -67,14 +67,16 @@ namespace QuanLyKhachSan.Forms
         {
             try
             {
-                var loc = new LocPhong
-                {
-                    TuKhoa = txtTimKiem.Text,
-                    MaLoaiPhong = cboLocLoai.SelectedValue is int ma && ma > 0 ? ma : (int?)null,
-                    TrangThai = cboLocTrangThai.SelectedValue as string,
-                    SapXep = cboSapXep.SelectedValue as string ?? "SoPhong",
-                    Trang = _trang
-                };
+                LocPhong loc = new LocPhong();
+                loc.TuKhoa = txtTimKiem.Text;
+                loc.Trang = _trang;
+                // Mã loại = 0 là dòng "Tất cả loại" -> không lọc
+                if (cboLocLoai.SelectedValue != null && (int)cboLocLoai.SelectedValue > 0)
+                    loc.MaLoaiPhong = (int)cboLocLoai.SelectedValue;
+                if (cboLocTrangThai.SelectedValue != null)
+                    loc.TrangThai = (string)cboLocTrangThai.SelectedValue;
+                if (cboSapXep.SelectedValue != null)
+                    loc.SapXep = (string)cboSapXep.SelectedValue;
                 var kq = _phongService.LayDanhSach(loc);
 
                 _tongTrang = Math.Max(1, (int)Math.Ceiling(kq.TongSo / (double)loc.KichThuocTrang));
@@ -109,19 +111,23 @@ namespace QuanLyKhachSan.Forms
             txtSoPhong.Focus();
         }
 
-        private ItemPhong DocForm() => new()
+        private ItemPhong DocForm()
         {
-            MaPhong = _maDangChon,
-            SoPhong = txtSoPhong.Text,
-            Tang = (int)numTang.Value,
-            MaLoaiPhong = cboLoaiPhong.SelectedValue is int ma ? ma : 0,
-            TrangThai = cboTrangThai.SelectedValue as string ?? TTPhong.Trong,
-            GhiChu = string.IsNullOrWhiteSpace(txtGhiChu.Text) ? null : txtGhiChu.Text.Trim()
-        };
+            ItemPhong phong = new ItemPhong();
+            phong.MaPhong = _maDangChon;
+            phong.SoPhong = txtSoPhong.Text;
+            phong.Tang = (int)numTang.Value;
+            if (cboLoaiPhong.SelectedValue != null) phong.MaLoaiPhong = (int)cboLoaiPhong.SelectedValue;
+            phong.TrangThai = TTPhong.Trong;
+            if (cboTrangThai.SelectedValue != null) phong.TrangThai = (string)cboTrangThai.SelectedValue;
+            if (txtGhiChu.Text.Trim() != "") phong.GhiChu = txtGhiChu.Text.Trim();
+            return phong;
+        }
 
         private void dgvPhong_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            var p = GiaoDien.DongDangChon<PhongDTO>(dgvPhong);
+            PhongDTO? p = null;
+            if (dgvPhong.CurrentRow != null) p = dgvPhong.CurrentRow.DataBoundItem as PhongDTO;
             if (p == null) return;
             _maDangChon = p.MaPhong;
             txtSoPhong.Text = p.SoPhong;
@@ -214,7 +220,5 @@ namespace QuanLyKhachSan.Forms
         {
             if (_trang < _tongTrang) { _trang++; TaiDuLieu(); }
         }
-
-        private void btnXuatExcel_Click(object sender, EventArgs e) => XuatExcel.TuLuoi(dgvPhong, "DanhSachPhong");
     }
 }
