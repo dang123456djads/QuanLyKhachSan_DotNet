@@ -4,7 +4,6 @@ namespace QuanLyKhachSan.Utils
 {
     /// <summary>
     /// Các hàm kiểm tra dữ liệu nhập dùng chung.
-    /// Phụ trách: Khánh
     /// </summary>
     public static class KiemTra
     {

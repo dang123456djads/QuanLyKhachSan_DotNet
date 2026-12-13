@@ -18,6 +18,7 @@ namespace QuanLyKhachSan.Forms
             lblNam = new Label();
             cboNam = new ComboBox();
             btnXem = new Button();
+            btnXuatExcel = new Button();
             lblTongNam = new Label();
             tabThongKe = new TabControl();
             tabThang = new TabPage();
@@ -38,6 +39,7 @@ namespace QuanLyKhachSan.Forms
             pnlLoc.Controls.Add(lblNam);
             pnlLoc.Controls.Add(cboNam);
             pnlLoc.Controls.Add(btnXem);
+            pnlLoc.Controls.Add(btnXuatExcel);
             pnlLoc.Controls.Add(lblTongNam);
             pnlLoc.Dock = DockStyle.Top;
             pnlLoc.Location = new Point(0, 0);
@@ -72,6 +74,16 @@ namespace QuanLyKhachSan.Forms
             btnXem.Text = "Thống kê";
             btnXem.UseVisualStyleBackColor = false;
             btnXem.Click += btnXem_Click;
+            //
+            // btnXuatExcel
+            //
+            btnXuatExcel.Location = new Point(310, 13);
+            btnXuatExcel.Name = "btnXuatExcel";
+            btnXuatExcel.Size = new Size(125, 34);
+            btnXuatExcel.TabIndex = 2;
+            btnXuatExcel.Text = "Xuất Excel";
+            btnXuatExcel.UseVisualStyleBackColor = true;
+            btnXuatExcel.Click += btnXuatExcel_Click;
             //
             // lblTongNam
             //
@@ -157,6 +169,7 @@ namespace QuanLyKhachSan.Forms
         private Label lblNam;
         private ComboBox cboNam;
         private Button btnXem;
+        private Button btnXuatExcel;
         private Label lblTongNam;
         private TabControl tabThongKe;
         private TabPage tabThang;

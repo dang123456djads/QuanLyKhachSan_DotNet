@@ -1,7 +1,7 @@
 namespace QuanLyKhachSan.Services
 {
     /// <summary>
-    /// Quy tắc tính tiền dùng chung. Phụ trách: Đăng
+    /// Quy tắc tính tiền dùng chung.
     /// </summary>
     public static class TinhTien
     {

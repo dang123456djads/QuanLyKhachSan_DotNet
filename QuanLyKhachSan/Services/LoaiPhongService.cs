@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Nghiệp vụ Loại phòng (dữ liệu liên quan của Phòng).
-    /// Phụ trách: Nguyên
     /// </summary>
     public class LoaiPhongService
     {

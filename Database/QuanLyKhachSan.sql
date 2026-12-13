@@ -2,11 +2,6 @@
    CSDL: QUẢN LÝ KHÁCH SẠN  -  Bài tập lớn Lập trình .NET
    Chạy toàn bộ file này trong SSMS (F5). Script sẽ XÓA và TẠO LẠI CSDL.
    Tài khoản mẫu (mật khẩu đều là 123456): admin, letan1, letan2, ketoan
-   ---------------------------------------------------------------------
-   Phân công bảng:
-     Đăng   : NhanVien, DichVu, SuDungDichVu, HoaDon
-     Nguyên : LoaiPhong, Phong
-     Khánh  : KhachHang, DatPhong, ChiTietDatPhong
    ===================================================================== */
 USE master;
 GO
@@ -23,7 +18,7 @@ GO
 
 /* ============================ TẠO BẢNG ============================ */
 
--- [Đăng] Nhân viên / tài khoản đăng nhập
+-- Nhân viên / tài khoản đăng nhập
 CREATE TABLE NhanVien (
     MaNV        INT IDENTITY(1,1) CONSTRAINT PK_NhanVien PRIMARY KEY,
     HoTen       NVARCHAR(100) NOT NULL,
@@ -34,7 +29,7 @@ CREATE TABLE NhanVien (
     TrangThai   BIT           NOT NULL CONSTRAINT DF_NhanVien_TrangThai DEFAULT 1   -- 1: đang làm, 0: đã khóa
 );
 
--- [Nguyên] Loại phòng
+-- Loại phòng
 CREATE TABLE LoaiPhong (
     MaLoaiPhong  INT IDENTITY(1,1) CONSTRAINT PK_LoaiPhong PRIMARY KEY,
     TenLoai      NVARCHAR(50)  NOT NULL CONSTRAINT UQ_LoaiPhong_TenLoai UNIQUE,
@@ -43,7 +38,7 @@ CREATE TABLE LoaiPhong (
     MoTa         NVARCHAR(255) NULL
 );
 
--- [Nguyên] Phòng (dữ liệu chính)
+-- Phòng (dữ liệu chính)
 CREATE TABLE Phong (
     MaPhong     INT IDENTITY(1,1) CONSTRAINT PK_Phong PRIMARY KEY,
     SoPhong     VARCHAR(10)   NOT NULL CONSTRAINT UQ_Phong_SoPhong UNIQUE,
@@ -54,7 +49,7 @@ CREATE TABLE Phong (
     GhiChu      NVARCHAR(255) NULL
 );
 
--- [Khánh] Khách hàng
+-- Khách hàng
 CREATE TABLE KhachHang (
     MaKH     INT IDENTITY(1,1) CONSTRAINT PK_KhachHang PRIMARY KEY,
     HoTen    NVARCHAR(100) NOT NULL,
@@ -66,7 +61,7 @@ CREATE TABLE KhachHang (
     QuocTich NVARCHAR(50)  NOT NULL CONSTRAINT DF_KhachHang_QuocTich DEFAULT N'Việt Nam'
 );
 
--- [Khánh] Phiếu đặt phòng (nghiệp vụ chính)
+-- Phiếu đặt phòng (nghiệp vụ chính)
 CREATE TABLE DatPhong (
     MaDatPhong     INT IDENTITY(1,1) CONSTRAINT PK_DatPhong PRIMARY KEY,
     MaKH           INT           NOT NULL CONSTRAINT FK_DatPhong_KhachHang REFERENCES KhachHang(MaKH),
@@ -81,7 +76,7 @@ CREATE TABLE DatPhong (
     CONSTRAINT CK_DatPhong_Ngay CHECK (NgayTraDuKien > NgayNhanDuKien)
 );
 
--- [Khánh] Chi tiết đặt phòng: 1 phiếu có thể đặt nhiều phòng
+-- Chi tiết đặt phòng: 1 phiếu có thể đặt nhiều phòng
 CREATE TABLE ChiTietDatPhong (
     MaCTDP         INT IDENTITY(1,1) CONSTRAINT PK_ChiTietDatPhong PRIMARY KEY,
     MaDatPhong     INT           NOT NULL CONSTRAINT FK_CTDP_DatPhong REFERENCES DatPhong(MaDatPhong),
@@ -92,7 +87,7 @@ CREATE TABLE ChiTietDatPhong (
     CONSTRAINT UQ_CTDP_DatPhong_Phong UNIQUE (MaDatPhong, MaPhong)
 );
 
--- [Đăng] Dịch vụ
+-- Dịch vụ
 CREATE TABLE DichVu (
     MaDV      INT IDENTITY(1,1) CONSTRAINT PK_DichVu PRIMARY KEY,
     TenDV     NVARCHAR(100) NOT NULL CONSTRAINT UQ_DichVu_TenDV UNIQUE,
@@ -100,7 +95,7 @@ CREATE TABLE DichVu (
     DonGia    DECIMAL(18,0) NOT NULL CONSTRAINT CK_DichVu_DonGia CHECK (DonGia >= 0)
 );
 
--- [Đăng] Khách sử dụng dịch vụ trong thời gian ở
+-- Khách sử dụng dịch vụ trong thời gian ở
 CREATE TABLE SuDungDichVu (
     MaSDDV     INT IDENTITY(1,1) CONSTRAINT PK_SuDungDichVu PRIMARY KEY,
     MaCTDP     INT           NOT NULL CONSTRAINT FK_SDDV_CTDP   REFERENCES ChiTietDatPhong(MaCTDP),
@@ -110,7 +105,7 @@ CREATE TABLE SuDungDichVu (
     NgaySuDung DATETIME      NOT NULL CONSTRAINT DF_SDDV_NgaySuDung DEFAULT GETDATE()
 );
 
--- [Đăng] Hóa đơn: mỗi phiếu đặt phòng có tối đa 1 hóa đơn
+-- Hóa đơn: mỗi phiếu đặt phòng có tối đa 1 hóa đơn
 CREATE TABLE HoaDon (
     MaHD         INT IDENTITY(1,1) CONSTRAINT PK_HoaDon PRIMARY KEY,
     MaDatPhong   INT           NOT NULL CONSTRAINT FK_HoaDon_DatPhong REFERENCES DatPhong(MaDatPhong)

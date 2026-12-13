@@ -7,7 +7,6 @@ namespace QuanLyKhachSan.Services
     /// <summary>
     /// Nghiệp vụ Phòng (dữ liệu chính): thêm/sửa/xóa, lọc, sắp xếp, phân trang,
     /// tìm phòng trống, sơ đồ phòng.
-    /// Phụ trách: Nguyên
     /// </summary>
     public class PhongService
     {
@@ -66,7 +65,6 @@ namespace QuanLyKhachSan.Services
         /// <summary>
         /// Tìm các phòng còn trống trong khoảng [tuNgay, denNgay).
         /// Phòng bị coi là bận nếu có phiếu Đã đặt/Đang ở có khoảng ngày giao nhau.
-        /// Hàm này được phần Đặt phòng (Khánh) gọi lại.
         /// </summary>
         public List<PhongTrongDTO> TimPhongTrong(DateTime tuNgay, DateTime denNgay, int? maLoaiPhong = null,
                                                  int soNguoi = 1, decimal? giaToiDa = null)
@@ -84,6 +82,7 @@ namespace QuanLyKhachSan.Services
         {
             DateTime tu = tuNgay.Date, den = denNgay.Date;
             if (den <= tu) throw new Exception("Ngày trả phải sau ngày nhận ít nhất 1 ngày.");
+            DateTime ngayMai = DateTime.Today.AddDays(1);
 
             // [LINQ - Truy vấn nhiều bảng] Phong + LoaiPhong, loại bỏ phòng có lịch trùng
             // (truy vấn con trên ChiTietDatPhong + DatPhong, dịch ra SQL là NOT EXISTS)
@@ -95,7 +94,9 @@ namespace QuanLyKhachSan.Services
                             join dp in db.DatPhong on ct.MaDatPhong equals dp.MaDatPhong
                             where ct.MaPhong == p.MaPhong
                                && (dp.TrangThai == TTDatPhong.DaDat || dp.TrangThai == TTDatPhong.DaNhan)
-                               && dp.NgayNhanDuKien < den && dp.NgayTraDuKien > tu
+                               && dp.NgayNhanDuKien < den
+                               // Khách đang ở mà quá ngày trả dự kiến vẫn còn chiếm phòng ít nhất hết hôm nay
+                               && (dp.NgayTraDuKien > tu || (dp.TrangThai == TTDatPhong.DaNhan && ngayMai > tu))
                             select ct.MaCTDP).Any()
                     select new { p, l };
 

@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Forms
 {
     /// <summary>
     /// Tìm phòng trống theo khoảng ngày, loại phòng, số người, giá tối đa.
-    /// Phụ trách: Nguyên
     /// </summary>
     public partial class FormTimPhong : Form
     {

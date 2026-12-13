@@ -3,7 +3,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Forms
 {
-    /// <summary>Thống kê khách hàng: top chi tiêu, lượt đặt/hủy theo tháng. Phụ trách: Khánh</summary>
+    /// <summary>Thống kê khách hàng: top chi tiêu, lượt đặt/hủy theo tháng.</summary>
     public partial class FormThongKeKhachHang : Form
     {
         private readonly ThongKeKhachHangService _service = new();

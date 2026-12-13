@@ -4,7 +4,7 @@ using QuanLyKhachSan.Utils;
 namespace QuanLyKhachSan.Forms
 {
     /// <summary>
-    /// Màn hình đăng nhập. Phụ trách: Đăng
+    /// Màn hình đăng nhập.
     /// </summary>
     public partial class FormLogin : Form
     {

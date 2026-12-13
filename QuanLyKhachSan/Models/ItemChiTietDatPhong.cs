@@ -3,8 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace QuanLyKhachSan.Models
 {
-    // Phụ trách: Khánh
-    [Table("ChiTietDatPhong")] //Tên trùng với tên table trong csdl (giống mẫu ItemPhongBan của thầy)
+    [Table("ChiTietDatPhong")]
     public class ItemChiTietDatPhong
     {
         [Key]

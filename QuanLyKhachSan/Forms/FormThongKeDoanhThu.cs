@@ -3,7 +3,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Forms
 {
-    /// <summary>Thống kê doanh thu theo tháng và dịch vụ bán chạy. Phụ trách: Đăng</summary>
+    /// <summary>Thống kê doanh thu theo tháng và dịch vụ bán chạy.</summary>
     public partial class FormThongKeDoanhThu : Form
     {
         private readonly ThongKeDoanhThuService _service = new();
@@ -41,6 +41,32 @@ namespace QuanLyKhachSan.Forms
 
                 // [LINQ - Tổng hợp trong bộ nhớ]
                 lblTongNam.Text = $"Năm {nam}: {theoThang.Sum(x => x.SoHoaDon):N0} hóa đơn  |  Doanh thu: {theoThang.Sum(x => x.DoanhThu):N0} đ";
+            }
+            catch (Exception ex)
+            {
+                ThongBao.XuLyLoi(ex);
+            }
+        }
+
+        private void btnXuatExcel_Click(object sender, EventArgs e)
+        {
+            // Xuất bảng của tab đang mở
+            DataGridView luoi = dgvThang;
+            string ten = "DoanhThuTheoThang";
+            if (tabThongKe.SelectedTab == tabDichVu)
+            {
+                luoi = dgvDichVu;
+                ten = "TopDichVu";
+            }
+            if (luoi.Rows.Count == 0)
+            {
+                ThongBao.CanhBao("Chưa có dữ liệu để xuất.");
+                return;
+            }
+            try
+            {
+                if (XuatExcel.HoiVaXuat(luoi, ten, $"{ten}_{cboNam.SelectedItem}.xlsx"))
+                    ThongBao.ThanhCong("Đã xuất file Excel.");
             }
             catch (Exception ex)
             {

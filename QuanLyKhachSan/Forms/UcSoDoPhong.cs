@@ -7,7 +7,6 @@ namespace QuanLyKhachSan.Forms
     /// <summary>
     /// Sơ đồ phòng (trang chủ): mỗi phòng là 1 ô màu theo trạng thái.
     /// Bấm vào ô để đổi trạng thái (dọn xong, bảo trì).
-    /// Phụ trách: Nguyên
     /// </summary>
     public partial class UcSoDoPhong : UserControl
     {

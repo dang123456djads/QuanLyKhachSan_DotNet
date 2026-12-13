@@ -3,7 +3,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Forms
 {
-    /// <summary>Lịch sử đặt phòng / lưu trú của 1 khách. Phụ trách: Khánh</summary>
+    /// <summary>Lịch sử đặt phòng / lưu trú của 1 khách.</summary>
     public partial class FormLichSuKhach : Form
     {
         private readonly int _maKH;

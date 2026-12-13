@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Nghiệp vụ Khách hàng: thêm/sửa/xóa, tìm kiếm nhiều tiêu chí.
-    /// Phụ trách: Khánh
     /// </summary>
     public class KhachHangService
     {

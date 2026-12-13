@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Trả phòng (check-out) và lập hóa đơn thanh toán.
-    /// Phụ trách: Đăng
     /// </summary>
     public class ThanhToanService
     {

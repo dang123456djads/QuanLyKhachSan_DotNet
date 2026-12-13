@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ chức năng – Phần mềm Quản lý khách sạn</title>
+<style>
+:root{
+  --bg:#f6f7fb; --panel:#ffffff; --line:#e3e6ee; --text:#1f2937; --muted:#6b7280; --accent:#2563eb;
+  --Form:#2563eb; --Service:#059669; --Utils:#b45309; --Model:#7c3aed; --DTO:#be185d; --App:#475569; --DB:#dc2626;
+  --code-bg:#fbfbfd; --note-bg:#fff8e6; --note-line:#f2c94c; --db-bg:#fff1f1; --call-bg:#eef4ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:14.5px}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+code,.mono{font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:13px}
+#app{display:grid;grid-template-columns:330px 1fr;grid-template-rows:56px 1fr;height:100vh}
+header{grid-column:1/3;display:flex;align-items:center;gap:16px;padding:0 18px;background:#1e3a8a;color:#fff}
+header h1{font-size:17px;margin:0;font-weight:600;white-space:nowrap;cursor:pointer}
+header .sub{opacity:.75;font-size:13px;white-space:nowrap}
+#searchBox{position:relative;flex:1;max-width:560px;margin-left:auto}
+#search{width:100%;padding:8px 12px;border-radius:8px;border:0;font-size:14px;outline:none}
+#results{position:absolute;top:40px;left:0;right:0;background:#fff;color:var(--text);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-height:70vh;overflow:auto;display:none;z-index:50}
+#results a{display:flex;gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);color:var(--text)}
+#results a:hover,#results a.on{background:#eef4ff;text-decoration:none}
+#results .rk{font-size:11px;color:#fff;border-radius:4px;padding:1px 6px;flex:none}
+#results .rd{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+#tree{overflow:auto;padding:8px 6px 40px;flex:1}
+ul.t{list-style:none;margin:0;padding-left:14px}
+#tree>ul.t{padding-left:2px}
+ul.t li{margin:1px 0}
+.tn{display:flex;align-items:flex-start;gap:4px;padding:3px 6px;border-radius:6px;cursor:pointer;line-height:1.35}
+.tn:hover{background:#f1f4fa}
+.tn.cur{background:#dbe7ff}
+.tn .tg{width:14px;flex:none;color:var(--muted);font-size:10px;padding-top:3px;text-align:center}
+.tn .lb{flex:1;min-width:0;word-break:break-word}
+.tn .lb small{color:var(--muted)}
+ul.t li.closed>ul{display:none}
+main{overflow:auto;padding:22px 30px 80px;min-height:0}
+.page{max-width:1180px;margin:0 auto}
+h2.ti{margin:0 0 4px;font-size:24px}
+h3{margin:26px 0 10px;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h4{margin:18px 0 8px;font-size:15px}
+.meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.badge{display:inline-block;color:#fff;border-radius:5px;padding:1px 7px;font-size:11.5px;font-weight:600;vertical-align:1px}
+.b-Form{background:var(--Form)}.b-Service{background:var(--Service)}.b-Utils{background:var(--Utils)}.b-Model{background:var(--Model)}.b-DTO{background:var(--DTO)}.b-App{background:var(--App)}.b-DB{background:var(--DB)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:12px 0}
+.card.soft{background:#f9fbff}
+.hint{color:var(--muted);font-size:13px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13.5px;margin:4px 0}
+.path .st{background:#eef2f9;border-radius:6px;padding:2px 8px}
+.path .ar{color:var(--muted)}
+.ptabs{display:flex;gap:6px;margin:16px 0 4px;border-bottom:1px solid var(--line)}
+.ptabs button{border:1px solid var(--line);border-bottom:0;background:#eef1f6;padding:8px 14px;border-radius:8px 8px 0 0;font:inherit;cursor:pointer;color:var(--muted)}
+.ptabs button.on{background:var(--panel);color:var(--text);font-weight:600;position:relative;top:1px}
+/* code */
+.code{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;overflow:auto;margin:8px 0}
+.code .hd{display:flex;gap:10px;align-items:center;padding:6px 12px;background:#eceff5;border-bottom:1px solid var(--line);font-size:12.5px;color:#374151;position:sticky;left:0}
+.code .hd .sp{margin-left:auto}
+table.cl{border-collapse:collapse;width:100%}
+table.cl td{padding:0 10px;vertical-align:top;white-space:pre;font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;line-height:1.55}
+table.cl td.n{color:#9ca3af;text-align:right;user-select:none;width:1%;border-right:1px solid var(--line);padding-right:8px}
+table.cl td.g{width:1%;padding:0 4px;user-select:none;font-size:11px;white-space:nowrap}
+table.cl tr.db td.c{background:var(--db-bg);box-shadow:inset 3px 0 0 var(--DB)}
+table.cl tr.call td.c{background:var(--call-bg)}
+table.cl tr.hl td{background:#fff3b0 !important}
+table.cl tr.nt td{white-space:normal;padding:0}
+.note{margin:3px 10px 6px 0;background:var(--note-bg);border-left:3px solid var(--note-line);padding:6px 12px;border-radius:0 6px 6px 0;font-family:"Segoe UI",system-ui,sans-serif;font-size:13.5px;line-height:1.5;white-space:normal}
+.note code{background:#f3efe2;padding:0 3px;border-radius:3px}
+.hide-notes tr.nt{display:none}
+.g .gi{cursor:pointer}
+.kw{color:#0000c8}.ty{color:#0b7d8a}.st{color:#a31515}.cm{color:#008000;font-style:italic}.nu{color:#9a4f00}.pp{color:#7c3aed}
+table.cl a{color:inherit;border-bottom:1.5px dotted var(--accent)}
+table.cl a.lm{color:#1d4ed8;font-weight:600;border-bottom:1.5px solid #93b4f7}
+table.cl a.lt{color:var(--DB);font-weight:600;border-bottom:1.5px solid #f3a5a5}
+table.cl a.lf{color:var(--Form);font-weight:600}
+/* call tree */
+.ct{font-size:13.5px}
+.ct ul{list-style:none;margin:0;padding-left:20px;border-left:1px dashed #cfd6e3;margin-left:7px}
+.ct>ul{border-left:0;padding-left:0;margin-left:0}
+.ct li{margin:2px 0}
+.ct .row{display:flex;align-items:baseline;gap:6px;padding:2px 4px;border-radius:5px}
+.ct .row:hover{background:#f2f5fb}
+.ct .tg{width:16px;flex:none;text-align:center;cursor:pointer;color:var(--muted);font-size:10px;user-select:none}
+.ct .tg.no{cursor:default}
+.ct .ln{color:var(--muted);font-size:12px}
+.ct .snip{color:#6b7280;font-family:Consolas,monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}
+.ct li.closed>ul{display:none}
+.ct .dbrow{color:var(--DB)}
+.ct .cyc{color:var(--muted);font-style:italic}
+.ops span{display:inline-block;border:1px solid #f3b3b3;background:#fff5f5;color:#991b1b;border-radius:4px;padding:0 5px;margin:0 2px;font-size:12px;font-family:Consolas,monospace;cursor:help}
+.ops span.w{background:#fee2e2;border-color:#ef4444}
+/* bảng */
+table.tb{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+table.tb th,table.tb td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+table.tb th{background:#eef2f9}
+table.tb tr:hover td{background:#fafcff}
+.docp{line-height:1.65;margin:8px 0}
+.docp code,.docli code{background:#eef1f6;padding:1px 4px;border-radius:4px}
+.docli{margin:4px 0 4px 18px;line-height:1.6}
+.qa{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 14px;margin:10px 0}
+.qa .q{font-weight:600;color:#065f46}
+.fig{margin:14px 0;text-align:center}
+.fig img{max-width:100%;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.06);cursor:zoom-in}
+.fig .cap{font-style:italic;color:var(--muted);font-size:13px;margin-top:4px}
+.fig .miss{padding:20px;border:1px dashed var(--line);color:var(--muted)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:100;cursor:zoom-out}
+#zoom img{max-width:96vw;max-height:94vh;background:#fff}
+/* sơ đồ tầng */
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch;margin:12px 0}
+.ab{border-radius:10px;padding:12px 14px;color:#fff;position:relative;cursor:pointer;min-height:110px}
+.ab h4{margin:0 0 6px;font-size:15px}
+.ab p{margin:0;font-size:12.5px;opacity:.95;line-height:1.45}
+.ab:not(:last-child)::after{content:"➜";position:absolute;right:-14px;top:42%;color:#64748b;font-size:16px}
+.utilbar{border-radius:10px;padding:10px 14px;background:var(--Utils);color:#fff;font-size:13px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;align-items:center}
+.legend .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.kpi{display:flex;gap:12px;flex-wrap:wrap}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:120px}
+.kpi b{display:block;font-size:22px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{background:#f3f6fb}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:1100px){.cols{grid-template-columns:1fr}.arch{grid-template-columns:1fr 1fr}}
+.lst{margin:4px 0;padding-left:18px;line-height:1.75}
+.chip{display:inline-block;background:#eef2f9;border-radius:12px;padding:1px 9px;margin:2px 3px 2px 0;font-size:12.5px}
+.empty{color:var(--muted);font-style:italic}
+
+.howto{font-size:13.5px;line-height:1.7}
+.lane{display:inline-block;font-size:11.5px;font-weight:600;border-radius:10px;padding:0 8px;line-height:19px;white-space:nowrap;vertical-align:1px}
+.l-ui{background:#dbeafe;color:#1e40af}.l-svc{background:#d1fae5;color:#065f46}.l-db{background:#fee2e2;color:#991b1b}.l-utl{background:#fef3c7;color:#92400e}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:16px;padding:3px 10px 3px 4px;font-size:13px;color:var(--text)}
+.toc a:hover{border-color:var(--accent);text-decoration:none}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;flex:none}
+.num.s{min-width:20px;height:20px;font-size:11.5px;margin-right:6px}
+.act{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;box-shadow:0 1px 3px rgba(0,0,0,.04);scroll-margin-top:10px}
+.acth{display:flex;gap:12px;align-items:flex-start}
+.actt{font-size:16.5px;font-weight:700}
+.acts{font-size:12.5px;color:var(--muted);margin-top:2px}
+.actd{margin:10px 0 6px 40px;padding:8px 12px;background:#f1f5ff;border-radius:8px;line-height:1.6}
+.fn{font-family:Consolas,monospace;font-weight:600}
+.cd{background:#f3f4f6;border-radius:4px;padding:0 4px;font-size:12.5px}
+ol.steps{margin:8px 0 0 0;padding-left:40px}
+ol.steps>li.stp{margin:0 0 6px;padding:6px 10px 6px 8px;border-left:3px solid var(--line);border-radius:0 6px 6px 0;line-height:1.6;position:relative}
+ol.steps>li::marker{font-weight:700;color:var(--muted)}
+.stp .sm{position:absolute;right:8px;top:6px}
+.stp .sb{padding-right:62px}
+.sl{font-size:11.5px;color:var(--muted)}
+.s-db{border-left-color:var(--DB)!important;background:#fff7f7}
+.s-throw{border-left-color:#f59e0b!important;background:#fffbeb}
+.s-chk{border-left-color:#f59e0b!important}
+.s-msg{border-left-color:#94a3b8!important}
+.s-call{border-left-color:var(--accent)!important}
+.s-form{border-left-color:#7c3aed!important;background:#faf5ff}
+.if{color:#92400e;font-weight:600}
+.then{color:var(--muted)}
+q{font-style:italic;color:#374151}
+.sub{margin-top:3px;font-size:13.5px}
+.snote{margin-top:4px;background:var(--note-bg);border-left:3px solid var(--note-line);padding:3px 8px;font-size:13px;border-radius:0 4px 4px 0}
+button.xem,.xem.fake{margin-top:5px;font-size:12.5px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:6px;padding:2px 10px;cursor:pointer}
+.xem.fake{cursor:default;padding:0 6px;margin:0}
+.inner{margin:6px 0 2px;border:1px dashed #cbd5e1;border-radius:8px;background:#fcfcfe;padding:4px 6px}
+.inner:empty{display:none}
+.inner ol.steps{padding-left:30px}
+.innerhd{padding:4px 6px;font-size:13px}
+
+.svgwrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;margin:8px 0}
+.svgwrap a:hover rect,.svgwrap a:hover polygon{filter:brightness(.96);stroke-width:2.6}
+.ovs .ovel{transition:opacity .15s}
+.ovs.hov .ovel{opacity:.12}.ovs.hov .ovel.on{opacity:1}
+.vsw{margin:8px 0 0 40px;display:flex;gap:6px}
+.vsw button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 12px;cursor:pointer;font-size:13px}
+.vsw button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.act .svgwrap{margin-left:40px}
+
+.lsgo{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:6px;padding:3px 12px;cursor:pointer;font-size:13px;font-weight:600}
+.lsgo.big{display:block;width:100%;padding:12px;font-size:16px;margin:4px 0 10px;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:10px;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.lsgo.big:hover{filter:brightness(1.08)}
+h3 .lsgo{margin-left:10px;vertical-align:2px}
+.ls{position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:100;display:flex;align-items:center;justify-content:center}
+.ls[hidden]{display:none}
+.lsbox>*{min-width:0}
+.lsbox{width:min(1500px,97vw);height:95vh;background:#fff;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.lshd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:#1e3a8a;color:#fff}
+.lshd>div:first-child{flex:1;min-width:0}
+.lsti{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsti{font-size:17px;font-weight:700}.lsch{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lsX{flex:none;background:#fff;border:0;color:#1e3a8a;font-size:15px;font-weight:700;cursor:pointer;border-radius:8px;padding:6px 14px}
+#lsX:hover{background:#fde68a}
+.lsbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0}
+@media (max-width:1100px){.lsbody{grid-template-columns:1fr;grid-template-rows:45% 55%}.lsl{border-right:0;border-bottom:1px solid var(--line)}}
+.lsl{overflow:auto;background:#f8fafc;border-right:1px solid var(--line);padding:8px}
+.lsl .svgwrap{margin:0 0 8px}
+.lsl figure,.lsl img{max-width:100%}
+.lsr{overflow:auto;padding:16px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.lsr>*{min-width:0;max-width:100%}
+.lsr .code{max-width:100%}
+.lstx{overflow-wrap:anywhere}
+.lsst{font-size:15.5px;line-height:1.6}
+.lsno{background:#1e3a8a;color:#fff;border-radius:12px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-right:4px}
+.lstx{font-size:17px;line-height:1.75;background:#f1f5ff;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:14px 18px}
+.lstx q{font-style:italic;color:#7c2d12}
+.lscode .lshl,.lscode .lshl td{background:#fde68a!important}
+.lsft{border-top:1px solid var(--line);padding:8px 18px 10px;background:#f8fafc}
+.lstrack{display:flex;gap:2px;margin-bottom:2px;overflow:hidden}
+.lstrack .seg{flex-basis:0}
+.lstrack .seg{height:20px;background:#e2e8f0;border-radius:4px;cursor:pointer;overflow:hidden;font-size:11px;line-height:20px;padding:0 4px;color:#334155;white-space:nowrap;text-overflow:ellipsis;min-width:6px}
+.lstrack .seg span{overflow:hidden;text-overflow:ellipsis;display:block}
+.lstrack .seg.on{background:#2563eb;color:#fff}
+.lstrack .seg:hover{background:#93c5fd}
+#lsR{width:100%;accent-color:#2563eb;margin:4px 0}
+.lsbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lsbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;font-size:15px;cursor:pointer}
+.lsbar button.play{background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;min-width:120px}
+.lsbar label{font-size:13.5px;margin-left:8px}
+.lscount{margin-left:auto;font-weight:700;color:#334155}
+.lsmsg{font-size:12.5px;color:#64748b;margin-top:4px}
+svg.flow g.fnode{transition:opacity .25s}
+.lsl svg.flow g.fnode.fut{opacity:.28}
+.lsl svg.flow g.fnode.past{opacity:.75}
+.lsl svg.flow g.fnode.cur rect,.lsl svg.flow g.fnode.cur polygon{stroke:#f59e0b!important;stroke-width:4!important;filter:drop-shadow(0 0 6px rgba(245,158,11,.9))}
+
+.own{font-size:12px;background:#e2e8f0;color:#334155;border-radius:10px;padding:1px 8px;font-weight:600}
+.own.me{background:#fde68a;color:#78350f}
+.whohd{background:linear-gradient(110deg,#1e3a8a,#4f46e5);color:#fff;border-radius:14px;padding:18px 22px;margin-bottom:12px;line-height:1.6}
+.whohd h2{margin:2px 0 6px;font-size:23px}
+.progw{display:flex;align-items:center;gap:12px;margin:6px 0}
+.progb{flex:1;height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+#prog{height:100%;width:0;background:linear-gradient(90deg,#16a34a,#22c55e);transition:width .3s}
+#progT{font-weight:700;font-size:13px;white-space:nowrap}
+.wstep{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.wsh{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.wst{font-size:17px;font-weight:700}
+.wsb{margin-left:40px}
+.ck{cursor:pointer}.ck input{width:16px;height:16px;vertical-align:-3px;margin-right:6px;accent-color:#16a34a}
+.wform{padding:8px 0;border-bottom:1px dashed var(--line)}.wform .lsgo{margin-left:8px}
+.wsvc{margin:0 0 12px}
+details.qa2{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 8px;background:#fafafa}
+details.qa2 summary{cursor:pointer;line-height:1.6}
+details.qa2>div{margin-top:8px;padding:8px 12px;background:#ecfdf5;border-radius:6px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 onclick="location.hash='#/'">🏨 Sơ đồ chức năng – Quản lý khách sạn</h1>
+    <span class="sub">từ nút bấm trên giao diện ➜ Service ➜ LINQ ➜ bảng SQL</span>
+    <div id="searchBox"><input id="search" placeholder="Tìm hàm, màn hình, control, bảng… (vd: DatPhong, btnThem, Phong)" autocomplete="off"><div id="results"></div></div>
+  </header>
+  <aside>
+    <div class="tabs"><button data-t="cn" class="on">Chức năng</button><button data-t="file">File code</button><button data-t="db">CSDL</button><button data-t="doc">Tài liệu</button></div>
+    <div id="tree"></div>
+  </aside>
+  <main><div class="page" id="view"></div></main>
+</div>
+<div id="zoom" onclick="this.style.display='none'"><img></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script id="who" type="application/json">/*WHO*/</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const M = {}; D.members.forEach(m => M[m.id] = m);
+const IMG_DIR = 'AnhGiaiThich/';
+const FORMCLS = new Set(Object.entries(D.classes).filter(([k, v]) => ['Form', 'UserControl'].includes(v.base)).map(([k]) => k));
+const LAYER_NAME = {Form: 'Giao diện', Service: 'Nghiệp vụ', Utils: 'Tiện ích', Model: 'Model', DTO: 'DTO', App: 'Khởi động', DB: 'CSDL'};
+const byName = {}; D.members.forEach(m => { if (!m.auto) (byName[m.name] = byName[m.name] || []).push(m.id); });
+const CH_OF = {}; D.doc.forEach((c, i) => { if (c.cls) CH_OF[c.cls] = i; });
+const ROLE = {};   // màn hình -> vai trò được dùng (theo PhanQuyen trong FormMain)
+
+/* ---------- tiện ích chung ---------- */
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const unq = s => (s || '').replace(/^"|"$/g, '').replace(/\\"/g, '"').replace(/\\n/g, ' ');
+const badge = l => `<span class="badge b-${l}">${LAYER_NAME[l] || l}</span>`;
+const mHref = id => '#/m/' + encodeURIComponent(id);
+const fHref = (f, l) => '#/file/' + encodeURIComponent(f) + (l ? '?l=' + l : '');
+const short = id => id.replace(/@\d+$/, '');
+function mLink(id, txt) {
+  const m = M[id]; if (!m) return esc(txt || id);
+  return `<a href="${mHref(id)}">${esc(txt || short(id))}</a>`;
+}
+function formTitle(cls) {
+  const i = CH_OF[cls]; if (i == null) return cls;
+  return D.doc[i].title.replace(/^CHƯƠNG \d+\.\s*/, '').replace(/\s*–\s*\w+$/, '');
+}
+function classFile(cls) {
+  const c = D.classes[cls]; if (!c) return null;
+  const p = c.parts.find(p => !p.file.endsWith('.Designer.cs')) || c.parts[0]; return p;
+}
+
+/* ---------- tô màu cú pháp ---------- */
+const CS_KW = new Set('abstract as async await base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using var virtual void volatile while get set value partial where yield nameof from select join on equals into orderby descending ascending group by let init record'.split(' '));
+const SQL_KW = new Set('CREATE TABLE PRIMARY KEY FOREIGN REFERENCES NOT NULL IDENTITY DEFAULT CHECK UNIQUE CONSTRAINT INSERT INTO VALUES SELECT FROM WHERE AND OR GO USE DATABASE IF EXISTS DROP ALTER ADD INT NVARCHAR VARCHAR DECIMAL DATETIME DATE BIT ON DELETE UPDATE CASCADE SET IN AS BEGIN END EXEC PRINT OBJECT_ID N GETDATE IS INDEX NOCHECK DECLARE ORDER BY GROUP COUNT SUM TOP JOIN LEFT INNER OUTER DISTINCT CASE WHEN THEN ELSE MASTER DB_ID SINGLE_USER WITH ROLLBACK IMMEDIATE NO ACTION DBCC CHECKIDENT RESEED'.split(' '));
+function hlLine(src, lang, links, state) {
+  // links: {tên: {href, cls}}; state: {inBlock}
+  let out = '', i = 0; const n = src.length;
+  const tok = (cls, t) => out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
+  while (i < n) {
+    if (state.inBlock) {
+      const e = src.indexOf('*/', i);
+      if (e < 0) { tok('cm', src.slice(i)); return out; }
+      tok('cm', src.slice(i, e + 2)); i = e + 2; state.inBlock = false; continue;
+    }
+    const rest = src.slice(i);
+    let m;
+    if (lang === 'sql' && rest.startsWith('--')) { tok('cm', rest); break; }
+    if (lang !== 'sql' && rest.startsWith('//')) { tok('cm', rest); break; }
+    if (rest.startsWith('/*')) { state.inBlock = true; continue; }
+    if (lang === 'cs' && rest[0] === '#') { tok('pp', rest); break; }
+    if (lang === 'sql' && (m = rest.match(/^N?'(?:[^']|'')*'?/)) && (rest[0] === "'" || rest.startsWith("N'"))) { tok('st', m[0]); i += m[0].length; continue; }
+    if (lang !== 'sql' && (m = rest.match(/^(\$@|@\$|\$|@)?"(?:[^"\\]|\\.|"")*"?/)) && m[0].includes('"')) { tok('st', m[0]); i += m[0].length; continue; }
+    if (lang !== 'sql' && (m = rest.match(/^'(?:[^'\\]|\\.)'/))) { tok('st', m[0]); i += m[0].length; continue; }
+    if ((m = rest.match(/^\d+(\.\d+)?[mMfFdDLuU]?\b/))) { tok('nu', m[0]); i += m[0].length; continue; }
+    if ((m = rest.match(/^[A-Za-z_À-ỹ][\wÀ-ỹ]*/))) {
+      const w = m[0]; const L = links && links[w];
+      if (L) out += `<a class="${L.cls || ''}" href="${L.href}" title="${esc(L.title || '')}">${esc(w)}</a>`;
+      else if (lang === 'sql' ? SQL_KW.has(w.toUpperCase()) : CS_KW.has(w)) tok('kw', w);
+      else if (lang !== 'sql' && /^[A-Z]/.test(w) && (D.classes[w] || /^(List|Dictionary|DateTime|TimeSpan|Math|String|Exception|SqlException|Form|Control|EventArgs|MessageBox|Color|Point|Size|Font|Button|Label|Panel|DataGridView|Application|Graphics|Brushes|Pens|IQueryable|Enumerable|Convert|SHA256|Encoding|StringComparison|DialogResult)$/.test(w))) tok('ty', w);
+      else tok('', w);
+      i += w.length; continue;
+    }
+    tok('', src[i]); i++;
+  }
+  return out;
+}
+
+/* ---------- thông tin từng dòng của 1 file: lời gọi, truy vấn, ghi chú ---------- */
+const lineInfoCache = {};
+function lineInfo(file) {
+  if (lineInfoCache[file]) return lineInfoCache[file];
+  const info = {};
+  const get = l => info[l] = info[l] || {calls: [], db: [], links: {}};
+  for (const m of D.members) {
+    if (m.file !== file) continue;
+    for (const c of m.calls) {
+      const x = get(c.line);
+      const t = c.target && M[c.target];
+      if (c.kind === 'new' && FORMCLS.has(c.cls)) { x.calls.push({form: c.cls}); x.links[c.cls] = {href: '#/form/' + c.cls, cls: 'lf', title: 'Mở màn hình ' + c.cls}; continue; }
+      if (!t || t.auto) continue;
+      if (c.kind === 'new') { x.links[c.cls] = {href: mHref(t.id), cls: 'lm', title: 'Hàm khởi tạo ' + c.cls}; continue; }
+      x.calls.push({id: t.id});
+      x.links[t.name] = {href: mHref(t.id), cls: 'lm', title: '→ ' + short(t.id) + '  (' + t.file + ':' + t.start + ')'};
+    }
+    for (const ev of m.events) {
+      const x = get(ev.line); if (ev.target && M[ev.target]) { x.links[M[ev.target].name] = {href: mHref(ev.target), cls: 'lm', title: 'Hàm xử lý sự kiện ' + ev.event}; x.calls.push({id: ev.target, ev: ev.ctrl + '.' + ev.event}); }
+    }
+    for (const d of m.db) {
+      const x = get(d.line); x.db.push(d);
+      if (d.table) x.links[d.table] = {href: '#/table/' + d.table, cls: 'lt', title: 'Bảng ' + d.table + ' trong SQL Server'};
+    }
+  }
+  // sự kiện trong Designer
+  for (const f of Object.values(D.forms)) {
+    if (f.designer !== file) continue;
+    for (const c of f.controls) for (const e of c.events) if (e.target) { const x = get(e.line); x.links[e.handler] = {href: mHref(e.target), cls: 'lm', title: 'Hàm xử lý ' + c.name + '.' + e.event}; x.calls.push({id: e.target, ev: c.name + '.' + e.event}); }
+    for (const e of f.formEvents) if (e.target) { const x = get(e.line); x.links[e.handler] = {href: mHref(e.target), cls: 'lm'}; x.calls.push({id: e.target, ev: f.cls + '.' + e.event}); }
+  }
+  // tên lớp -> link
+  return lineInfoCache[file] = info;
+}
+function classLinks() {
+  const L = {};
+  for (const k of Object.keys(D.classes)) {
+    if (FORMCLS.has(k)) L[k] = {href: '#/form/' + k, cls: 'lf', title: 'Màn hình ' + k};
+    else { const p = classFile(k); if (p) L[k] = {href: fHref(p.file, p.start), title: 'Lớp ' + k + ' (' + p.file + ')'}; }
+  }
+  for (const t of Object.keys(D.tables)) L[t] = L[t] || null;
+  return L;
+}
+const CLASS_LINKS = classLinks();
+
+const OPS = {
+  Where: ['WHERE', 'Lọc: chỉ giữ các dòng thỏa điều kiện'], Select: ['SELECT cột', 'Chọn/biến đổi dữ liệu trả về (thường tạo DTO)'],
+  SelectMany: ['JOIN / trải phẳng', 'Gộp nhiều danh sách con thành 1 danh sách'],
+  OrderBy: ['ORDER BY … ASC', 'Sắp xếp tăng dần'], OrderByDescending: ['ORDER BY … DESC', 'Sắp xếp giảm dần'],
+  ThenBy: ['ORDER BY …, … ASC', 'Sắp xếp phụ khi bằng nhau'], ThenByDescending: ['ORDER BY …, … DESC', 'Sắp xếp phụ giảm dần'],
+  GroupBy: ['GROUP BY', 'Gom nhóm để đếm/tính tổng theo nhóm'], Join: ['JOIN', 'Nối 2 bảng theo khóa'], Include: ['JOIN', 'Nạp kèm bảng liên quan'],
+  Any: ['EXISTS', 'Có ít nhất 1 dòng thỏa điều kiện không? (true/false)'], All: ['NOT EXISTS (… NOT …)', 'Mọi dòng đều thỏa?'],
+  Count: ['COUNT(*)', 'Đếm số dòng'], Sum: ['SUM', 'Tính tổng'], Max: ['MAX', 'Lấy giá trị lớn nhất'], Min: ['MIN', 'Lấy giá trị nhỏ nhất'], Average: ['AVG', 'Tính trung bình'],
+  First: ['TOP 1', 'Lấy dòng đầu tiên (lỗi nếu không có)'], FirstOrDefault: ['TOP 1', 'Lấy dòng đầu tiên, không có thì trả null'],
+  Single: ['TOP 2 + kiểm tra', 'Lấy đúng 1 dòng'], SingleOrDefault: ['TOP 2 + kiểm tra', 'Lấy đúng 1 dòng hoặc null'],
+  Find: ['WHERE khóa chính = …', 'Tìm theo khóa chính'], ToList: ['(chạy câu SQL)', 'Gửi câu truy vấn xuống SQL Server và lấy kết quả về thành List'],
+  ToDictionary: ['(chạy câu SQL)', 'Chạy truy vấn, đưa kết quả vào Dictionary'], Distinct: ['DISTINCT', 'Bỏ dòng trùng'],
+  Skip: ['OFFSET', 'Bỏ qua N dòng (phân trang)'], Take: ['FETCH NEXT / TOP', 'Lấy N dòng'], Contains: ['LIKE %…% hoặc IN (…)', 'Chứa chuỗi con / nằm trong danh sách'],
+  AsQueryable: ['(chưa chạy)', 'Bắt đầu một câu truy vấn có thể nối thêm điều kiện'], AsNoTracking: ['', 'Chỉ đọc, EF không theo dõi thay đổi'],
+  Add: ['INSERT', 'Thêm dòng mới (thực sự ghi khi SaveChanges)'], AddRange: ['INSERT nhiều dòng', 'Thêm nhiều dòng'],
+  Remove: ['DELETE', 'Xóa dòng (thực sự xóa khi SaveChanges)'], RemoveRange: ['DELETE nhiều dòng', 'Xóa nhiều dòng'], Update: ['UPDATE', 'Đánh dấu cập nhật'],
+  SaveChanges: ['INSERT/UPDATE/DELETE', 'Gửi mọi thay đổi đang chờ xuống SQL Server'], BeginTransaction: ['BEGIN TRANSACTION', 'Mở giao dịch: các lệnh sau hoặc cùng thành công, hoặc cùng hủy'],
+  Commit: ['COMMIT', 'Xác nhận giao dịch'], Rollback: ['ROLLBACK', 'Hủy giao dịch'], Database: ['', 'Truy cập đối tượng Database của EF'],
+  Last: ['ORDER BY … DESC + TOP 1', 'Lấy dòng cuối'], LastOrDefault: ['ORDER BY … DESC + TOP 1', 'Lấy dòng cuối hoặc null'], Exists: ['EXISTS', 'Có tồn tại?']
+};
+const WRITE = new Set(['Add', 'AddRange', 'Remove', 'RemoveRange', 'Update', 'SaveChanges', 'Commit']);
+function opsHtml(ops) {
+  return '<span class="ops">' + ops.map(o => `<span class="${WRITE.has(o) ? 'w' : ''}" title="${esc(o + (OPS[o] ? ' → ' + OPS[o][0] + ': ' + OPS[o][1] : ''))}">${esc(o)}</span>`).join('') + '</span>';
+}
+
+/* ---------- khung hiển thị code ---------- */
+function runsHtml(runs) {
+  return (runs || []).map(r => {
+    let t = esc(r.t);
+    if (r.c) {
+      const w = r.t.trim().replace(/\(\)$/, '');
+      let href = null;
+      if (M[w]) href = mHref(w);
+      else if (FORMCLS.has(w)) href = '#/form/' + w;
+      else if (D.tables[w] && !/^[a-z]/.test(w)) href = '#/table/' + w;
+      else if (byName[w] && byName[w].length === 1) href = mHref(byName[w][0]);
+      t = href ? `<code><a href="${href}">${t}</a></code>` : `<code>${t}</code>`;
+    }
+    return r.b ? `<b>${t}</b>` : t;
+  }).join('');
+}
+function codeBlock(file, from, to, opts = {}) {
+  const lines = D.files[file]; if (!lines) return `<div class="empty">Không có file ${esc(file)}</div>`;
+  from = Math.max(1, from); to = Math.min(lines.length, to);
+  const lang = file.endsWith('.sql') ? 'sql' : file.endsWith('.cs') ? 'cs' : 'txt';
+  const info = lang === 'cs' ? lineInfo(file) : {};
+  const notes = (D.notes[file]) || {};
+  const state = {inBlock: false};
+  // trạng thái chú thích khối trước đoạn hiển thị
+  for (let k = 1; k < from; k++) { const s = lines[k - 1]; if (s.includes('/*') && !s.includes('*/')) state.inBlock = true; if (s.includes('*/')) state.inBlock = false; }
+  let rows = '';
+  for (let ln = from; ln <= to; ln++) {
+    const x = info[ln]; const nt = notes[ln];
+    const links = Object.assign({}, lang === 'cs' ? CLASS_LINKS : {}, x ? x.links : {});
+    let cls = [];
+    if (x && x.db.length) cls.push('db'); else if (x && x.calls.length) cls.push('call');
+    if (opts.hl && ln >= opts.hl[0] && ln <= opts.hl[1]) cls.push('hl');
+    let g = '';
+    if (nt) g += `<span class="gi" title="Có giải thích từ tài liệu Word">💬</span>`;
+    if (x && x.db.length) g += `<span class="gi" title="Truy vấn CSDL: ${esc(x.db.map(d => (d.table || 'db') + ' ' + d.ops.join('.')).join('; '))}">🗄</span>`;
+    else if (x && x.calls.length) g += `<span class="gi" title="Gọi tới hàm khác">↪</span>`;
+    rows += `<tr id="L${ln}" class="${cls.join(' ')}"><td class="n">${ln}</td><td class="g">${g}</td><td class="c">${hlLine(lines[ln - 1], lang, links, state) || ' '}</td></tr>`;
+    if (nt) rows += `<tr class="nt"><td class="n"></td><td></td><td>${nt.map(e => `<div class="note">💬 ${runsHtml(e)}</div>`).join('')}</td></tr>`;
+  }
+  const hasNotes = Object.keys(notes).some(k => k >= from && k <= to);
+  const head = opts.noHead ? '' : `<div class="hd">📄 <a href="${fHref(file, from)}">${esc(file)}</a> <span>dòng ${from}–${to}</span>
+    <span class="sp">${hasNotes ? `<button class="btn" onclick="this.closest('.code').classList.toggle('hide-notes')">Ẩn/hiện giải thích</button>` : ''}</span></div>`;
+  return `<div class="code">${head}<table class="cl">${rows}</table></div>`;
+}
+
+/* ---------- cây gọi hàm (lazy) ---------- */
+function childrenOf(id) {
+  const m = M[id]; if (!m) return [];
+  const out = []; const seen = new Set();
+  for (const c of m.calls) {
+    if (c.kind === 'new' && FORMCLS.has(c.cls)) { if (!seen.has('F' + c.cls)) { seen.add('F' + c.cls); out.push({t: 'form', cls: c.cls, line: c.line}); } continue; }
+    if (c.kind === 'new') continue;
+    const t = M[c.target]; if (!t || t.auto) continue;
+    if (seen.has(t.id)) continue; seen.add(t.id);
+    out.push({t: 'm', id: t.id, line: c.line, text: c.text});
+  }
+  for (const ev of m.events) if (ev.target && M[ev.target]) out.push({t: 'ev', id: ev.target, line: ev.line, ev: ev.ctrl + '.' + ev.event});
+  for (const d of m.db) out.push({t: 'db', d, line: d.line});
+  out.sort((a, b) => a.line - b.line);
+  return out;
+}
+function formChildren(cls) {
+  const f = D.forms[cls]; const out = [];
+  const ctor = M[cls + '.' + cls]; if (ctor) out.push({t: 'm', id: ctor.id, label: 'Hàm khởi tạo (chạy khi new)'});
+  if (f) {
+    for (const e of f.formEvents) if (e.target) out.push({t: 'm', id: e.target, label: 'Sự kiện ' + e.event + ' của form'});
+    for (const c of f.controls) for (const e of c.events) if (e.target) out.push({t: 'm', id: e.target, label: `${c.name}.${e.event}${c.props.Text ? ' ' + unq(c.props.Text) : ''}`});
+  }
+  // sự kiện gắn trong code (ví dụ các ô phòng của sơ đồ)
+  for (const m of D.members) if (m.cls === cls) for (const ev of m.events) if (ev.target && !out.some(o => o.id === ev.target)) out.push({t: 'm', id: ev.target, label: `${ev.ctrl}.${ev.event} (gắn trong code)`});
+  return out;
+}
+function nodeHtml(n, path, depth, openDepth) {
+  if (n.t === 'db') {
+    const d = n.d;
+    return `<li><div class="row dbrow"><span class="tg no">🗄</span>${d.table ? `<a href="#/table/${d.table}" style="color:var(--DB);font-weight:600">Bảng ${d.table}</a>` : '<b>CSDL</b>'} ${opsHtml(d.ops)} <span class="ln">${d.write || d.ops.some(o => WRITE.has(o)) ? 'ghi' : 'đọc'} · dòng ${d.line}</span></div></li>`;
+  }
+  if (n.t === 'form') {
+    const key = 'F' + n.cls; const cyc = path.includes(key);
+    const kids = cyc ? [] : formChildren(n.cls);
+    return `<li class="${depth >= openDepth ? 'closed' : ''}" data-f="${n.cls}" data-p="${esc(path.concat(key).join('|'))}" data-d="${depth}"><div class="row"><span class="tg ${kids.length ? '' : 'no'}">${kids.length ? (depth >= openDepth ? '▶' : '▼') : '•'}</span>${badge('Form')} 🪟 <a href="#/form/${n.cls}"><b>Mở màn hình ${n.cls}</b></a> <span class="hint">${esc(formTitle(n.cls))}</span>${n.line ? ` <span class="ln">dòng ${n.line}</span>` : ''}${cyc ? ' <span class="cyc">(đã có ở trên)</span>' : ''}</div>${!cyc && depth < openDepth ? '<ul>' + kids.map(k => nodeHtml(k, path.concat(key), depth + 1, openDepth)).join('') + '</ul>' : ''}</li>`;
+  }
+  const m = M[n.id]; if (!m) return '';
+  const cyc = path.includes(n.id);
+  const kids = cyc ? [] : childrenOf(n.id);
+  const open = depth < openDepth;
+  const snip = n.line && n.t !== 'ev' && !n.label ? '' : '';
+  const lbl = n.label ? `<span class="hint">${esc(n.label)} ➜</span> ` : n.ev ? `<span class="hint">gắn sự kiện ${esc(n.ev)} ➜</span> ` : '';
+  return `<li class="${open ? '' : 'closed'}" data-id="${esc(n.id)}" data-p="${esc(path.concat(n.id).join('|'))}" data-d="${depth}"><div class="row"><span class="tg ${kids.length ? '' : 'no'}">${kids.length ? (open ? '▼' : '▶') : '•'}</span>${lbl}${badge(m.layer)} <a href="${mHref(m.id)}"><b>${esc(short(m.id))}</b></a> <span class="ln">${esc(m.file)}:${m.start}${n.line ? ' · gọi ở dòng ' + n.line : ''}</span>${cyc ? ' <span class="cyc">(đệ quy/đã có ở trên)</span>' : ''}${m.usesDb && m.db.length ? ' <span title="Hàm này truy vấn CSDL">🗄</span>' : ''}</div>${open && kids.length ? '<ul>' + kids.map(k => nodeHtml(k, path.concat(n.id), depth + 1, openDepth)).join('') + '</ul>' : ''}</li>`;
+}
+function callTree(rootNodes, openDepth = 2) {
+  return `<div class="ct"><ul>${rootNodes.map(n => nodeHtml(n, [], 0, openDepth)).join('')}</ul></div>`;
+}
+document.addEventListener('click', e => {
+  const tg = e.target.closest('.ct .tg'); if (!tg || tg.classList.contains('no')) return;
+  const li = tg.closest('li'); const ul = li.querySelector(':scope>ul');
+  if (!ul) {
+    const path = (li.dataset.p || '').split('|').filter(Boolean); const depth = +li.dataset.d;
+    const kids = li.dataset.f ? formChildren(li.dataset.f) : childrenOf(li.dataset.id);
+    li.insertAdjacentHTML('beforeend', '<ul>' + kids.map(k => nodeHtml(k, path, depth + 1, depth + 2)).join('') + '</ul>');
+    li.classList.remove('closed'); tg.textContent = '▼'; return;
+  }
+  li.classList.toggle('closed'); tg.textContent = li.classList.contains('closed') ? '▶' : '▼';
+});
+
+/* ---------- đường đi ngược lên giao diện ---------- */
+const OPENERS = {};   // Form -> [member id mở form]
+D.members.forEach(m => m.calls.forEach(c => { if (c.kind === 'new' && FORMCLS.has(c.cls)) (OPENERS[c.cls] = OPENERS[c.cls] || []).push(m.id); }));
+const MENU_LABEL = {};   // handler -> nhãn menu/nút
+for (const f of Object.values(D.forms)) for (const c of f.controls) for (const e of c.events) if (e.target) (MENU_LABEL[e.target] = MENU_LABEL[e.target] || []).push({form: f.cls, ctrl: c.name, ev: e.event, text: unq(c.props.Text || '')});
+for (const f of Object.values(D.forms)) for (const e of f.formEvents) if (e.target) (MENU_LABEL[e.target] = MENU_LABEL[e.target] || []).push({form: f.cls, ctrl: f.cls, ev: e.event, text: ''});
+function pathsUp(id, limit = 3) {
+  // BFS ngược theo người gọi tới gốc: Program.Main
+  const res = []; const q = [[{id}]]; const seenDepth = {};
+  while (q.length && res.length < limit) {
+    const p = q.shift(); const cur = p[p.length - 1];
+    if (p.length > 14) continue;
+    if (cur.id === 'Program.Main') { res.push(p.slice().reverse()); continue; }
+    let ups = [];
+    const m = M[cur.id];
+    if (cur.form) {
+      for (const o of (OPENERS[cur.form] || [])) ups.push({id: o});
+    } else if (m) {
+      for (const c of m.callers) {
+        if (c.from.endsWith('.InitializeComponent')) { ups.push({form: c.from.split('.')[0], ev: c.event}); continue; }
+        if (M[c.from]) ups.push({id: c.from});
+      }
+      // hàm khởi tạo / Load của form: đi lên chỗ mở form
+      if (m.layer === 'Form' && m.name === m.cls) ups.push({form: m.cls, ev: 'new'});
+    }
+    for (const u of ups) {
+      const key = u.form ? 'F' + u.form : u.id;
+      if (p.some(x => (x.form ? 'F' + x.form : x.id) === key)) continue;
+      if (seenDepth[key] != null && seenDepth[key] < p.length) continue;
+      seenDepth[key] = p.length;
+      q.push(p.concat([u]));
+    }
+  }
+  return res;
+}
+function pathHtml(p) {
+  const parts = [];
+  for (let i = 0; i < p.length; i++) {
+    const x = p[i];
+    if (x.form) {
+      parts.push(`<span class="st">🪟 <a href="#/form/${x.form}">${x.form}</a></span>`);
+      if (x.ev && x.ev !== 'new') { const ml = (MENU_LABEL[p[i + 1] && p[i + 1].id] || []).find(z => z.form === x.form); parts.push(`<span class="st">🖱 ${esc(x.ev)}${ml && ml.text ? ' “' + esc(ml.text) + '”' : ''}</span>`); }
+    } else parts.push(`<span class="st">${badge(M[x.id] ? M[x.id].layer : 'App')} ${mLink(x.id)}</span>`);
+  }
+  return `<div class="path">${parts.join('<span class="ar">➜</span>')}</div>`;
+}
+
+/* ---------- luồng xử lý dạng các bước bằng lời ---------- */
+const CTRL = {};   // "Form.ctrl" -> control
+for (const f of Object.values(D.forms)) for (const c of f.controls) CTRL[f.cls + '.' + c.name] = c;
+const LANE = {Form: ['ui', '🖥 Giao diện'], App: ['ui', '🚀 Khởi động'], Service: ['svc', '⚙ Nghiệp vụ'], Utils: ['utl', '🧰 Tiện ích'], DB: ['db', '🗄 CSDL']};
+const lane = l => { const x = LANE[l] || ['utl', l]; return `<span class="lane l-${x[0]}">${x[1]}</span>`; };
+function eventTitle(cls, ctrl, ev) {
+  if (ctrl === cls || ctrl === 'this') return {Load: 'Khi màn hình vừa mở', FormClosing: 'Khi người dùng đóng màn hình', Shown: 'Khi màn hình hiện lên'}[ev] || `Sự kiện ${ev} của màn hình`;
+  const c = CTRL[cls + '.' + ctrl];
+  const t = c && c.props.Text ? unq(c.props.Text) : '';
+  const type = c ? c.type : '';
+  const nm = t ? `“${t}”` : ctrl;
+  switch (ev) {
+    case 'Click':
+      if (/ToolStripMenuItem/.test(type)) return `Khi chọn mục ${nm}`;
+      if (/ToolStripButton/.test(type)) return `Khi bấm nút ${nm} trên thanh công cụ`;
+      if (/Label/.test(type)) return `Khi bấm vào dòng chữ ${t ? nm : ctrl}`;
+      if (!c) return `Khi bấm vào ${ctrl}`;
+      return `Khi bấm nút ${nm}`;
+    case 'CellClick': return `Khi bấm vào một dòng trong bảng ${ctrl}`;
+    case 'SelectionChanged': return `Khi đổi dòng đang chọn trong bảng ${ctrl}`;
+    case 'CellFormatting': return `Khi bảng ${ctrl} vẽ từng ô (tô màu chữ)`;
+    case 'CellValueChanged': return `Khi giá trị một ô trong bảng ${ctrl} thay đổi`;
+    case 'CurrentCellDirtyStateChanged': return `Ngay khi vừa tích/sửa một ô trong bảng ${ctrl}`;
+    case 'SelectedIndexChanged': return `Khi chọn mục khác trong ô ${ctrl}`;
+    case 'ValueChanged': return `Khi đổi giá trị ô ${ctrl}`;
+    case 'KeyDown': return `Khi nhấn phím trong ô ${ctrl} (Enter để tìm)`;
+    case 'CheckedChanged': return `Khi tích / bỏ tích ${t ? nm : ctrl}`;
+    case 'Tick': return `Mỗi lần đồng hồ ${ctrl} chạy${c && c.props.Interval ? ' (' + c.props.Interval + ' ms)' : ''}`;
+    case 'Resize': return `Khi ${ctrl} đổi kích thước (kéo giãn cửa sổ)`;
+    default: return `Sự kiện ${ev} của ${ctrl}`;
+  }
+}
+function actionsOf(cls) {
+  const f = D.forms[cls] || {controls: [], formEvents: []};
+  const acts = []; const byH = {};
+  const add = (id, title, how) => {
+    if (!M[id]) return;
+    if (byH[id]) { byH[id].hows.push(how); if (!byH[id].titles.includes(title)) byH[id].titles.push(title); return; }
+    const a = {id, titles: [title], hows: [how]}; byH[id] = a; acts.push(a);
+  };
+  const ctor = M[cls + '.' + cls]; if (ctor) add(ctor.id, `Khi màn hình được tạo (new ${cls}())`, 'hàm khởi tạo');
+  for (const e of f.formEvents) if (e.target) add(e.target, eventTitle(cls, cls, e.event), `${cls}.${e.event}`);
+  for (const c of f.controls) for (const e of c.events) if (e.target) add(e.target, eventTitle(cls, c.name, e.event), `${c.name}.${e.event}`);
+  for (const m of D.members) if (m.cls === cls) for (const ev of m.events) if (ev.target) {
+    const t = ev.target === 'UcSoDoPhong.OPhong_Click' ? 'Khi bấm vào một ô phòng trên sơ đồ' : eventTitle(cls, ev.ctrl, ev.event);
+    add(ev.target, t, m.name === 'InitializeComponent' ? `${ev.ctrl}.${ev.event}` : `${ev.ctrl}.${ev.event} (gắn bằng code trong ${m.name})`);
+  }
+  return acts;
+}
+const MSGICON = {warn: '⚠️', ok: '✅', err: '❌', ask: '❓', catch: '🛑', info: '💬'};
+const code = s => `<code class="cd">${esc(s)}</code>`;
+function canExpand(t, path) {
+  return t && t.steps && t.steps.length && !path.includes(t.id) && ['Form', 'Service', 'App'].includes(t.layer) && path.length < 7;
+}
+function stepHtml(s, path, owner) {
+  const ln = `<a class="sl" href="${fHref(owner.file, s.line)}" title="Xem dòng ${s.line} trong file">dòng ${s.line}</a>`;
+  const note = s.note ? s.note.map(r => `<div class="snote">💬 ${runsHtml(r)}</div>`).join('') : '';
+  const cond = s.cond ? `<span class="if">Nếu ${s.cond === 'ngược lại' ? 'ngược lại' : code(s.cond)} →</span> ` : '';
+  let body = '', cls = '';
+  if (s.t === 'msg') {
+    cls = 's-msg';
+    if (s.m === 'catch') body = `<span class="ico">🛑</span> <b>Nếu một bước ở trên bị lỗi</b> (Service ném <code>Exception</code>, mất kết nối CSDL…) → nhảy vào <code>catch</code>, ${mLink('ThongBao.XuLyLoi', 'ThongBao.XuLyLoi')} hiện nội dung lỗi cho người dùng. Các bước sau chỗ lỗi <b>không</b> chạy.`;
+    else body = `${cond}<span class="ico">${MSGICON[s.m]}</span> <b>${esc(s.label)}</b>${s.text ? `: <q>${esc(s.text)}</q>` : ''}${s.after ? ` <span class="then">${esc(s.after)}</span>` : ''}`;
+  } else if (s.t === 'throw') {
+    cls = 's-throw';
+    body = `${cond}<span class="ico">⛔</span> <b>báo lỗi</b> <q>${esc(s.text)}</q> <span class="then">(ném Exception → dừng hàm; form bắt lỗi và hiện thông báo này)</span>`;
+  } else if (s.t === 'check') {
+    cls = 's-chk'; body = `<span class="ico">☑</span> Kiểm tra: <b>${esc(s.text)}</b> <span class="then">(sai thì báo lỗi và dừng)</span>`;
+  } else if (s.t === 'db') {
+    cls = 's-db';
+    let txt = esc(s.text);
+    for (const t of s.tables) txt = txt.replace(new RegExp('\\b' + t + '\\b'), `<a class="tbl" href="#/table/${t}">${t}</a>`);
+    body = `${cond}${lane('DB')} ${txt}${s.then ? `<div class="sub">→ Nếu ${code(s.thenCond || '')} thì <b>báo lỗi</b> <q>${esc(s.then)}</q> và dừng.</div>` : ''}`;
+  } else if (s.t === 'form') {
+    cls = 's-form'; body = `${cond}<span class="ico">🪟</span> <b>Mở màn hình</b> <a href="#/form/${s.cls}">${esc(s.title)}</a>${s.dialog ? ' dạng hộp thoại (ShowDialog: phải đóng hộp thoại mới quay lại được)' : ''}`;
+  } else if (s.t === 'ev') {
+    const t = M[s.target]; cls = 's-ev';
+    body = `<span class="ico">🔗</span> Gắn sự kiện ${code(s.ev)} → ${mLink(s.target, t ? t.name : s.target)}: <span class="then">${esc(t ? t.desc : '')}</span>`;
+  } else if (s.t === 'call') {
+    const t = M[s.target]; if (!t) return '';
+    if (s.db) { cls = 's-db'; body = `${lane('DB')} Mở kết nối CSDL: ${code('using var db = new MyDbContext()')} <span class="then">(EF Core lấy chuỗi kết nối từ appsettings.json qua ${mLink('CauHinh.ChuoiKetNoi', 'CauHinh')}; hết hàm thì tự đóng)</span>`; }
+    else {
+      cls = 's-call';
+      const exp = canExpand(t, path);
+      const who = `<a href="${mHref(t.id)}" class="fn">${esc(t.cls === owner.cls ? t.name : short(t.id))}()</a>`;
+      const tail = s.show ? ` <span class="then">→ kết quả hiện lên ${code(s.show)}</span>` : s.ret ? ` <span class="then">→ lưu vào biến ${code(s.ret)}</span>` : '';
+      body = `${cond}${lane(t.layer)} ${who} — ${esc(t.desc || t.xmldoc || '')}${tail}`;
+      if (exp) body += `<div><button class="xem" data-p="${esc(path.concat(t.id).join('|'))}">▶ Xem bên trong ${esc(t.name)} (${t.steps.length} bước)</button><div class="inner"></div></div>`;
+    }
+  }
+  return `<li class="stp ${cls}"><div class="sb">${body}</div>${note}<div class="sm">${ln}</div></li>`;
+}
+function stepsHtml(id, path = []) {
+  const m = M[id]; if (!m) return '';
+  const st = m.steps || [];
+  if (!st.length) return `<p class="hint">Hàm này chỉ thao tác trên giao diện (gán chữ, bật/tắt nút…), không gọi hàm nào khác của dự án — <a href="${mHref(id)}">xem code</a>.</p>`;
+  return `<ol class="steps">${st.map(s => stepHtml(s, path.concat(id), m)).join('')}</ol>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button.xem'); if (!b) return;
+  const box = b.nextElementSibling;
+  if (box.dataset.done) { const open = box.style.display !== 'none'; box.style.display = open ? 'none' : ''; b.textContent = b.textContent.replace(open ? '▼ Ẩn' : '▶ Xem', open ? '▶ Xem' : '▼ Ẩn'); return; }
+  const path = b.dataset.p.split('|'); const id = path.pop();
+  box.innerHTML = `<div class="innerhd">${lane(M[id].layer)} <b>${esc(short(id))}</b> <span class="hint">${esc(M[id].file)}:${M[id].start}</span></div>` + stepsHtml(id, path);
+  box.dataset.done = 1; b.textContent = b.textContent.replace('▶ Xem', '▼ Ẩn');
+});
+function actionCard(a, i) {
+  const m = M[a.id];
+  const isCtor = m.kind === 'ctor';
+  return `<div class="act" id="act${i}">
+    <div class="acth"><span class="num">${i + 1}</span><div><div class="actt">${a.titles.map(esc).join('<br>')}</div>
+    <div class="acts">${isCtor ? '' : `Sự kiện ${a.hows.map(h => code(h)).join(', ')} gọi hàm `}<a href="${mHref(a.id)}" class="fn">${esc(m.name)}()</a> · <a href="${fHref(m.file, m.start)}">${esc(m.file)}:${m.start}</a></div></div></div>
+    <div class="actd">${esc(m.desc || m.xmldoc || '')}</div>
+    <div class="vsw"><button data-v="sd" class="on">📊 Sơ đồ</button><button data-v="tb">📝 Từng bước (chữ)</button><button class="lsgo" data-ls="form|${m.cls}|${a.id}">🎓 Học thao tác này (bài giảng)</button></div>
+    <div class="v-sd">${flowSvg(flowNodes(a.id, '🖱 ' + a.titles[0]))}</div>
+    <div class="v-tb" hidden>${stepsHtml(a.id, [])}</div>
+  </div>`;
+}
+const HOWTO = `<div class="card soft howto"><b>Cách đọc:</b> mỗi thẻ là <b>một việc người dùng làm</b>. Bên trong là các bước code chạy <b>theo đúng thứ tự</b>.
+    Nhãn ${lane('Form')} = code trong form, ${lane('Service')} = gọi sang lớp Service, ${lane('DB')} = làm việc với SQL Server, ${lane('Utils')} = hàm tiện ích dùng chung.
+    Bấm <span class="xem fake">▶ Xem bên trong</span> để đi sâu vào hàm đó (đến tận câu truy vấn CSDL). ⛔ là chỗ kiểm tra dữ liệu: sai thì dừng và báo lỗi.<br><b>Sơ đồ:</b> đọc từ trên xuống; cột nào là tầng nào ghi ở đầu cột. Ô hình lục giác vàng là <b>điều kiện</b>: nhánh đỏ sang phải là trường hợp bị dừng / báo lỗi, mũi tên đi xuống là đi tiếp. Bấm vào ô nào cũng mở được code của ô đó.</div>`;
+function flowPane(cls) {
+  const acts = actionsOf(cls);
+  const ov = overviewSvg(cls);
+  return `<button class="lsgo big" data-ls="form|${cls}">🎓 Học màn hình này theo kiểu bài giảng — từng bước, có giọng đọc</button>` + (ov ? `<h3 style="margin-top:6px">🗺 Sơ đồ tổng quan màn hình</h3>${ov}<h3>📊 Từng thao tác</h3>` : '') + HOWTO + `<div class="toc">${acts.map((a, i) => `<a href="javascript:void 0" onclick="document.getElementById('act${i}').scrollIntoView({behavior:'smooth'})"><span class="num s">${i + 1}</span>${esc(a.titles[0])}</a>`).join('')}</div>
+    ${acts.map((a, i) => actionCard(a, i)).join('')}`;
+}
+
+/* ---------- sơ đồ SVG ---------- */
+let SVGN = 0;
+const LW = 280, EW = 250, PADX = 14, TOP = 50;
+const laneX = i => PADX + i * LW;
+const LANES = [['🖥 Giao diện (Form)', '#eff6ff', '#1e40af'], ['⚙ Nghiệp vụ (Service)', '#ecfdf5', '#065f46'], ['🗄 CSDL (SQL Server)', '#fef2f2', '#991b1b'], ['⛔ Dừng lại / báo lỗi', '#fff7ed', '#9a3412']];
+const BOX = {
+  start: ['#1e3a8a', '#1e3a8a', '#fff'], end: ['#475569', '#475569', '#fff'],
+  call: ['#ffffff', '#2563eb', '#111827'], util: ['#fffbeb', '#d97706', '#111827'], box: ['#ffffff', '#94a3b8', '#111827'],
+  db: ['#ffffff', '#dc2626', '#111827'], dec: ['#fef3c7', '#d97706', '#111827'], ok: ['#ecfdf5', '#16a34a', '#111827'],
+  warn: ['#fff7ed', '#ea580c', '#111827'], form: ['#faf5ff', '#7c3aed', '#111827'], note: ['#f8fafc', '#94a3b8', '#334155']
+};
+function wrapT(t, n) {
+  const out = []; let cur = '';
+  for (const w of String(t || '').split(/\s+/).filter(Boolean)) {
+    if (w.length > n) { if (cur) out.push(cur); for (let i = 0; i < w.length; i += n) out.push(w.slice(i, i + n)); cur = out.pop(); continue; }
+    if ((cur ? cur + ' ' + w : w).length > n && cur) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+const trunc = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+function shortDesc(t) {
+  let d = t.desc || t.xmldoc || '';
+  d = d.replace(/^Bấm "[^"]*": /, '').replace(/^Khi [^:]*: /, '');
+  const i = d.search(/[.;](\s|$)/); if (i > 25) d = d.slice(0, i);
+  return trunc(d, 120);
+}
+const KT_MSG = t => /^Bắt buộc nhập /.test(t) ? 'Vui lòng nhập ' + t.slice(15) + '.' : t.replace(/ tối đa (\d+) ký tự$/, ' không được dài quá $1 ký tự.');
+
+/* Trải phẳng các bước của 1 hàm (đi sâu vào hàm con trong form và Service) thành các nút của lưu đồ */
+function flowNodes(id, startText) {
+  const root = M[id]; const nodes = []; let hasCatch = false; const MAX = 60;
+  const LN = l => l === 'Service' ? 1 : 0;
+  const rootSvc = (root.steps || []).some(s => s.t === 'call' && M[s.target] && M[s.target].layer === 'Service');
+  const walk = (mid, depth, path) => {
+    const m = M[mid]; const L = LN(m.layer);
+    for (const s of (m.steps || [])) { const k0 = nodes.length; try {
+      if (nodes.length > MAX) { nodes.push({lane: L, kind: 'note', text: '… còn tiếp — xem tab “Từng bước”'}); return 'cut'; }
+      const href = fHref(m.file, s.line);
+      const cond = s.cond && s.cond !== 'ngược lại' ? s.cond : null;
+      const pre = cond ? 'Nếu ' + cond + ':' : s.cond === 'ngược lại' ? 'Ngược lại:' : '';
+      if (s.t === 'call') {
+        const t = M[s.target]; if (!t) continue;
+        if (s.db) { nodes.push({lane: 2, kind: 'db', title: 'Mở kết nối CSDL', text: 'using var db = new MyDbContext()', href}); continue; }
+        if (t.name === 'InitializeComponent') { nodes.push({lane: 0, kind: 'box', title: 'InitializeComponent()', text: 'tạo các control đã kéo thả trong Designer, gắn sự kiện', href: mHref(t.id)}); continue; }
+        const exp = t.steps && t.steps.length && !path.includes(t.id) && ((t.layer === 'Service' && (depth === 0 || (m.layer === 'Service' && depth < 2) || (m.layer === 'Form' && !rootSvc))) || (t.layer === 'Form' && t.cls === m.cls && depth < 2));
+        const isU = t.layer === 'Utils';
+        nodes.push({lane: isU ? L : LN(t.layer), kind: isU ? 'util' : 'call', pre, title: (isU || t.cls !== m.cls ? short(t.id) : t.name) + '()', text: shortDesc(t) + (s.show ? ' → hiện lên ' + s.show : ''), href: mHref(t.id), group: exp});
+        if (exp && walk(t.id, depth + 1, path.concat(t.id)) === 'cut') return 'cut';
+      } else if (s.t === 'db') {
+        nodes.push({lane: 2, kind: 'db', pre, text: s.text.replace(/ — chưa chạy.*$/, ' (câu truy vấn còn nối tiếp)'), href});
+        if (s.then) nodes.push({lane: L, kind: 'dec', text: (s.thenCond || '') + ' ?', mono: true, err: s.then, errLabel: 'Đúng', okLabel: 'Sai', href});
+      } else if (s.t === 'throw') {
+        if (cond) nodes.push({lane: L, kind: 'dec', text: cond + ' ?', mono: true, err: s.text, errLabel: 'Đúng', okLabel: 'Sai', href});
+        else nodes.push({lane: L, kind: 'warn', title: '⛔ Báo lỗi', text: s.text, href});
+      } else if (s.t === 'check') {
+        nodes.push({lane: L, kind: 'dec', title: 'Kiểm tra', text: s.text, err: KT_MSG(s.text), errLabel: 'Sai', okLabel: 'Đúng', href});
+      } else if (s.t === 'msg') {
+        if (s.m === 'catch') { hasCatch = true; continue; }
+        if (s.m === 'ask') {
+          if (/dừng|hủy/.test(s.after || '')) nodes.push({lane: L, kind: 'dec', title: '❓ Hỏi người dùng', text: trunc(s.text || 'Có / Không ?', 110), err: /hủy/.test(s.after) ? 'Hủy việc đóng, ở lại màn hình' : 'Không làm gì nữa', errLabel: 'No', okLabel: 'Yes', href});
+          else nodes.push({lane: L, kind: 'box', pre, title: '❓ Hỏi người dùng', text: trunc(s.text, 90) + (s.after ? ' — ' + s.after : ''), href});
+        } else if (cond && /dừng/.test(s.after || '')) {
+          nodes.push({lane: L, kind: 'dec', text: cond + ' ?', mono: true, err: MSGICON[s.m] + ' ' + s.text, errLabel: 'Đúng', okLabel: 'Sai', href});
+        } else nodes.push({lane: L, kind: s.m === 'ok' ? 'ok' : 'warn', pre, title: MSGICON[s.m] + ' ' + s.label, text: s.text, href});
+      } else if (s.t === 'form') {
+        nodes.push({lane: 0, kind: 'form', pre, title: '🪟 Mở màn hình', text: s.title + (s.dialog ? ' (dạng hộp thoại)' : ''), href: '#/form/' + s.cls});
+      } else if (s.t === 'ev') {
+        nodes.push({lane: 0, kind: 'box', title: '🔗 Gắn sự kiện', text: s.ev + ' → ' + (M[s.target] ? M[s.target].name : ''), href: mHref(s.target)});
+      }
+    } finally { for (let k = k0; k < nodes.length; k++) if (!nodes[k].s) Object.assign(nodes[k], {s, mid}); } }
+  };
+  const r0 = LN(root.layer);
+  nodes.push({lane: r0, kind: 'start', text: startText});
+  if (!(root.steps || []).length) nodes.push({lane: r0, kind: 'box', text: shortDesc(root) || 'Chỉ thao tác trên giao diện', href: mHref(id)});
+  else walk(id, 0, [id]);
+  nodes.push({lane: r0, kind: 'end', text: 'Xong'});
+  if (hasCatch) nodes.push({lane: 0, kind: 'note', noArrow: true, wide: true, text: '🛑 Nếu bất kỳ bước nào ở trên bị lỗi (Service ném Exception, mất kết nối CSDL…) → chương trình nhảy vào catch → ThongBao.XuLyLoi hiện lỗi cho người dùng; các bước sau chỗ lỗi không chạy.'});
+  return nodes;
+}
+function svgText(lines, cx, y0, fill) {
+  return lines.map((l, i) => `<text x="${cx}" y="${y0 + i * 16}" text-anchor="middle" font-size="12.5" fill="${fill}"${l.b ? ' font-weight="700"' : ''}${l.mono ? ' font-family="Consolas,monospace" font-size="12"' : ''}${l.i ? ' font-style="italic" fill="#92400e"' : ''}>${esc(l.t)}</text>`).join('');
+}
+function flowSvg(nodes) {
+  const n0 = ++SVGN; const W = PADX * 2 + 3 * LW + EW;
+  const body = []; const arrows = []; let y = TOP + 8; let prev = null;
+  const arrowP = (d, color, dash) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6"${dash ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#ah${n0}${color === '#dc2626' ? 'r' : ''})"/>`;
+  const lbl = (x, y, t, c) => `<text x="${x}" y="${y}" font-size="11.5" font-weight="700" fill="${c || '#475569'}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4">${esc(t)}</text>`;
+  for (const [ni, n] of nodes.entries()) {
+    const dec = n.kind === 'dec';
+    const bw = n.wide ? 3 * LW - 20 : n.kind === 'start' || n.kind === 'end' ? 220 : 250;
+    const ch = Math.floor((bw - (dec ? 50 : 22)) / (n.mono ? 6.9 : 6.5));
+    const lines = [];
+    if (n.pre) wrapT(n.pre, ch).slice(0, 2).forEach(t => lines.push({t, i: true}));
+    if (n.title) wrapT(n.title, Math.floor((bw - 22) / 7.2)).forEach(t => lines.push({t, b: true, mono: /\(\)$/.test(n.title)}));
+    let tl = wrapT(n.text, ch); if (tl.length > 5) { tl = tl.slice(0, 5); tl[4] += '…'; }
+    tl.forEach(t => lines.push({t, mono: n.mono}));
+    const h = lines.length * 16 + (dec ? 24 : 14);
+    const cx = n.wide ? PADX + (3 * LW) / 2 : laneX(n.lane) + LW / 2;
+    const x = cx - bw / 2;
+    const [fill, stroke, tc] = BOX[n.kind] || BOX.box;
+    // mũi tên từ nút trước
+    if (prev && !n.noArrow) {
+      const y1 = prev.y + prev.h, y2 = y;
+      let label = prev.kind === 'dec' ? prev.okLabel : prev.lane > n.lane ? 'trả kết quả' : prev.lane < n.lane && n.kind !== 'db' ? 'gọi' : '';
+      if (prev.cx === cx) { arrows.push(arrowP(`M${cx} ${y1} V${y2 - 2}`, '#64748b')); if (label) arrows.push(lbl(cx + 6 + label.length * 3.3, (y1 + y2) / 2 + 4, label)); }
+      else { const ym = y1 + 14; arrows.push(arrowP(`M${prev.cx} ${y1} V${ym} H${cx} V${y2 - 2}`, '#64748b')); if (label) arrows.push(lbl((prev.cx + cx) / 2, ym - 4, label)); }
+    }
+    let shape;
+    if (dec) shape = `<polygon points="${x + 16},${y} ${x + bw - 16},${y} ${x + bw},${y + h / 2} ${x + bw - 16},${y + h} ${x + 16},${y + h} ${x},${y + h / 2}" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
+    else if (n.kind === 'start' || n.kind === 'end') shape = `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="${h / 2}" fill="${fill}" stroke="${stroke}"/>`;
+    else shape = `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${n.kind === 'call' && n.group ? 2.4 : 1.5}"${n.kind === 'note' ? ' stroke-dasharray="5 4"' : ''}/>` + (n.kind === 'db' ? `<rect x="${x}" y="${y}" width="6" height="${h}" rx="3" fill="${stroke}"/>` : '');
+    let g = shape + svgText(lines, cx, y + (dec ? 12 : 7) + 12, tc);
+    if (n.href) g = `<a href="${n.href}"><title>Bấm để xem code</title>${g}</a>`;
+    let rowH = h;
+    if (n.err) {
+      const el = wrapT('⛔ ' + n.err, Math.floor((EW - 30) / 6.5)).slice(0, 5);
+      const eh = el.length * 16 + 14, ex = laneX(3) + 8, ey = y + h / 2 - eh / 2;
+      g += (`<rect x="${ex}" y="${ey}" width="${EW - 16}" height="${eh}" rx="8" fill="#fee2e2" stroke="#dc2626"/>` + svgText(el.map(t => ({t})), ex + (EW - 16) / 2, ey + 19, '#7f1d1d'));
+      arrows.push(arrowP(`M${x + bw} ${y + h / 2} H${ex - 2}`, '#dc2626', true));
+      arrows.push(lbl(x + bw + 22, y + h / 2 - 5, n.errLabel, '#dc2626'));
+      rowH = Math.max(h, ey + eh - y);
+    }
+    body.push(`<g class="fnode" data-i="${ni}">${g}</g>`);
+    Object.assign(n, {y, h, cx});
+    prev = n; y += rowH + 34;
+  }
+  const H = y;
+  const lanes = LANES.map((l, i) => `<rect x="${laneX(i)}" y="0" width="${i === 3 ? EW : LW}" height="${H}" fill="${l[1]}"/><text x="${laneX(i) + (i === 3 ? EW : LW) / 2}" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="${l[2]}">${l[0]}</text>` + (i ? `<line x1="${laneX(i)}" y1="0" x2="${laneX(i)}" y2="${H}" stroke="#d1d5db" stroke-dasharray="4 4"/>` : '')).join('');
+  const defs = `<defs><marker id="ah${n0}" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#64748b"/></marker><marker id="ah${n0}r" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker></defs>`;
+  return `<div class="svgwrap"><svg class="flow" viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;height:auto" font-family="Segoe UI,system-ui,sans-serif">${defs}${lanes}<line x1="0" y1="40" x2="${W}" y2="40" stroke="#d1d5db"/>${arrows.join('')}${body.join('')}</svg></div>`;
+}
+
+/* ---------- sơ đồ tổng quan: thao tác → Service → bảng ---------- */
+const WRITE_OPS = ['Add', 'AddRange', 'Remove', 'RemoveRange'];
+function svcTables(sid, acc, path = []) {
+  const m = M[sid]; if (!m || path.includes(sid)) return acc;
+  for (const s of m.steps || []) {
+    if (s.t === 'db') for (const t of s.tables) { const w = s.ops.some(o => WRITE_OPS.includes(o)); acc.t[t] = acc.t[t] || w; }
+    if (s.t === 'db' && s.ops.includes('SaveChanges')) acc.save = true;
+    if (s.t === 'call' && M[s.target] && M[s.target].layer === 'Service') svcTables(s.target, acc, path.concat(sid));
+  }
+  return acc;
+}
+function actionSvcs(id, cls, out = new Set(), path = []) {
+  const m = M[id]; if (!m || path.includes(id)) return out;
+  for (const s of m.steps || []) {
+    if (s.t !== 'call' || s.db) continue;
+    const t = M[s.target]; if (!t) continue;
+    if (t.layer === 'Service') out.add(t.id);
+    else if (t.layer === 'Form' && t.cls === cls) actionSvcs(t.id, cls, out, path.concat(id));
+  }
+  return out;
+}
+const PAL = ['#2563eb', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626', '#4f46e5', '#ca8a04', '#0d9488', '#9333ea'];
+function overviewSvg(cls) {
+  const acts = actionsOf(cls).map((a, k) => Object.assign(a, {k})).filter(a => M[a.id].kind !== 'ctor');
+  const svc = [], svcAct = {}, tbl = {}, tblAct = {};
+  acts.forEach((a, i) => { a.svcs = [...actionSvcs(a.id, cls)]; a.svcs.forEach(s => { if (!svc.includes(s)) svc.push(s); (svcAct[s] = svcAct[s] || new Set()).add(i); }); });
+  if (!svc.length) return '';
+  const info = {}; svc.forEach(s => { info[s] = svcTables(s, {t: {}, save: false}); for (const t in info[s].t) { tbl[t] = 1; for (const i of svcAct[s]) (tblAct[t] = tblAct[t] || new Set()).add(i); } });
+  const tables = Object.keys(tbl);
+  const C = [{x: 14, w: 300}, {x: 430, w: 300}, {x: 850, w: 190}];
+  const W = 1054;
+  const col = (items, c, txt) => { let y = 0; return items.map(it => { const lines = wrapT(txt(it), Math.floor((c.w - 20) / 6.7)).slice(0, 3); const h = lines.length * 16 + 14; const r = {it, x: c.x, y, w: c.w, h, lines}; y += h + 12; return r; }); };
+  const A = col(acts, C[0], a => a.titles[0]), S = col(svc, C[1], s => short(s) + '()'), T = col(tables, C[2], t => t);
+  const hh = arr => arr.length ? arr[arr.length - 1].y + arr[arr.length - 1].h : 0;
+  const H = Math.max(hh(A), hh(S), hh(T)); const top = 44;
+  [A, S, T].forEach(arr => { const off = (H - hh(arr)) / 2 + top; arr.forEach(r => r.y += off); });
+  const cl = set => [...(set || [])].map(i => 'a' + i).join(' ');
+  const edges = [], nodes = [];
+  const curve = (x1, y1, x2, y2) => `M${x1} ${y1} C${x1 + 70} ${y1}, ${x2 - 70} ${y2}, ${x2} ${y2}`;
+  A.forEach((r, i) => { for (const s of acts[i].svcs) { const t = S[svc.indexOf(s)]; edges.push(`<path class="ovel a${i}" d="${curve(r.x + r.w, r.y + r.h / 2, t.x, t.y + t.h / 2)}" stroke="${PAL[i % PAL.length]}" stroke-width="2" fill="none" opacity=".75"/>`); } });
+  S.forEach(r => { for (const [t, w] of Object.entries(info[r.it].t)) { const tt = T[tables.indexOf(t)]; edges.push(`<path class="ovel ${cl(svcAct[r.it])}" d="${curve(r.x + r.w, r.y + r.h / 2, tt.x, tt.y + tt.h / 2)}" stroke="${w ? '#dc2626' : '#94a3b8'}" stroke-width="${w ? 2.2 : 1.6}"${w ? '' : ' stroke-dasharray="5 4"'} fill="none"/>`); } });
+  const box = (r, fill, stroke, href, klass, extra = '') => `<a href="${href}" class="ovel ${klass}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>${extra}${svgText(r.lines.map(t => ({t, mono: href.startsWith('#/m/') && !klass.startsWith('ovact')})), r.x + r.w / 2, r.y + 19, '#111827')}</a>`;
+  A.forEach((r, i) => nodes.push(box(r, '#fff', PAL[i % PAL.length], `javascript:document.getElementById('act${acts[i].k}').scrollIntoView({behavior:'smooth'})`, `ovact a${i}" data-a="${i}`, `<rect x="${r.x}" y="${r.y}" width="7" height="${r.h}" rx="3" fill="${PAL[i % PAL.length]}"/>`)));
+  S.forEach(r => nodes.push(box(r, '#ecfdf5', '#059669', mHref(r.it), cl(svcAct[r.it]), info[r.it].save ? `<text x="${r.x + r.w - 8}" y="${r.y + 15}" text-anchor="end" font-size="11">💾</text>` : '')));
+  T.forEach(r => nodes.push(box(r, '#fef2f2', '#dc2626', '#/table/' + r.it, cl(tblAct[r.it]))));
+  const hd = (c, t, color) => `<text x="${c.x + c.w / 2}" y="22" text-anchor="middle" font-size="13.5" font-weight="700" fill="${color}">${t}</text>`;
+  return `<div class="svgwrap ov"><svg class="ovs" viewBox="0 0 ${W} ${H + top + 10}" width="${W}" style="max-width:100%;height:auto" font-family="Segoe UI,system-ui,sans-serif">${hd(C[0], '🖱 Người dùng làm gì', '#1e40af')}${hd(C[1], '⚙ Gọi hàm Service nào', '#065f46')}${hd(C[2], '🗄 Đụng tới bảng nào', '#991b1b')}${edges.join('')}${nodes.join('')}</svg>
+  <div class="hint" style="margin-top:4px">Rê chuột vào một thao tác để làm nổi đường đi của nó. Đường <span style="color:#dc2626;font-weight:700">đỏ liền</span> = có thêm/xóa dòng trong bảng; đường <span style="color:#64748b">xám đứt</span> = đọc / tìm. 💾 = hàm Service có gọi SaveChanges (lưu thay đổi).</div></div>`;
+}
+document.addEventListener('mouseover', e => {
+  const a = e.target.closest('.ovs [data-a]'); const svg = e.target.closest('.ovs'); if (!svg) return;
+  svg.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+  if (a) { svg.classList.add('hov'); svg.querySelectorAll('.a' + a.dataset.a).forEach(x => x.classList.add('on')); } else svg.classList.remove('hov');
+});
+document.addEventListener('mouseout', e => { const svg = e.target.closest('.ovs'); if (svg && !svg.contains(e.relatedTarget)) svg.classList.remove('hov'); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.vsw button'); if (!b) return;
+  const card = b.closest('.act');
+  card.querySelectorAll('.vsw button').forEach(x => x.classList.toggle('on', x === b));
+  card.querySelector('.v-sd').hidden = b.dataset.v !== 'sd'; card.querySelector('.v-tb').hidden = b.dataset.v !== 'tb';
+});
+
+/* ---------- BÀI GIẢNG: trình phát từng bước, có giọng đọc ---------- */
+const runsTxt = runs => (runs || []).map(r => r.t).join('');
+const qt = s => '“' + String(s || '').replace(/[«»]/g, '') + '”';
+function lessonText(n) {
+  const s = n.s, owner = n.mid ? M[n.mid] : null;
+  const condTxt = s && s.cond && s.cond !== 'ngược lại' ? `Bước này chỉ chạy khi điều kiện ${s.cond} đúng. ` : s && s.cond === 'ngược lại' ? 'Bước này chạy trong nhánh ngược lại (else). ' : '';
+  let t = '';
+  switch (n.kind) {
+    case 'start': {
+      const m = M[n.root];
+      t = n.isAction
+        ? `${n.text.replace(/^🖱\s*/, '')}. Khi việc này xảy ra, Windows Forms tự động gọi hàm ${m.name} trong file ${m.file}. ${m.desc || ''} Bây giờ ta đi qua từng bước mà đoạn code này thực hiện, theo đúng thứ tự từ trên xuống.`
+        : `Ta tìm hiểu hàm ${short(m.id)}, nằm trong file ${m.file}. ${m.desc || ''} Sơ đồ bên trái cho thấy các bước hàm này làm, theo đúng thứ tự.`;
+      break;
+    }
+    case 'end': t = n.summary || 'Xong. Đến đây thao tác đã chạy hết.'; break;
+    case 'note':
+      t = n.text.startsWith('🛑')
+        ? 'Một điểm quan trọng: toàn bộ đoạn code chính được đặt trong khối try. Nếu ở bất kỳ bước nào có lỗi, ví dụ hàm Service ném ra Exception vì dữ liệu không hợp lệ, hoặc không kết nối được SQL Server, thì chương trình bỏ qua các bước còn lại và nhảy ngay vào khối catch. Ở đó hàm ThongBao.XuLyLoi hiện nội dung lỗi lên cho người dùng. Nhờ vậy chương trình không bị tắt đột ngột.'
+        : 'Phần còn lại của hàm này khá dài, bạn xem tiếp ở tab Từng bước.';
+      break;
+    case 'intro': t = n.text; break;
+    default: {
+      if (!s) { t = n.text || ''; break; }
+      if (s.t === 'call') {
+        const tg = M[s.target];
+        if (s.db) t = 'Mở kết nối tới cơ sở dữ liệu bằng câu: using var db = new MyDbContext(). MyDbContext là lớp của Entity Framework Core, đại diện cho cả cơ sở dữ liệu; mỗi thuộc tính của nó như db.Phong, db.DatPhong ứng với một bảng. Chuỗi kết nối được đọc từ file appsettings.json thông qua lớp CauHinh. Từ khóa using bảo đảm kết nối tự đóng lại khi hàm chạy xong.';
+        else if (tg.name === 'InitializeComponent') t = 'Gọi InitializeComponent. Đây là hàm do Visual Studio tự sinh ra trong file Designer, khi bạn kéo thả control lên form. Nó tạo từng nút, ô nhập, bảng; đặt vị trí, kích thước, chữ hiển thị; và gắn các sự kiện, ví dụ nút Thêm được gắn với hàm btnThem_Click. Vì vậy sau dòng này, mọi control trên màn hình mới thật sự tồn tại.';
+        else if (tg.layer === 'Service') {
+          const from = owner && owner.layer === 'Service' ? `Hàm nghiệp vụ này gọi tiếp sang một hàm nghiệp vụ khác: ${short(tg.id)}.` : `Đến đây form không tự làm việc với cơ sở dữ liệu, mà giao việc cho tầng nghiệp vụ: gọi hàm ${short(tg.id)}, nằm trong file ${tg.file}.`;
+          t = condTxt + from + ' ' + (tg.desc || '') + (n.group ? ' Các bước tiếp theo, ở cột Nghiệp vụ, chính là code bên trong hàm này.' : ' Hàm này chạy xong sẽ trả kết quả về.');
+          if (s.show) t += ` Kết quả trả về được gán cho ${s.show}, nên dữ liệu hiện ngay lên màn hình.`;
+          else if (s.ret) t += ` Kết quả trả về được lưu vào biến ${s.ret} để dùng ở các bước sau.`;
+        } else if (tg.layer === 'Utils') t = condTxt + `Gọi hàm tiện ích dùng chung ${short(tg.id)}. ${tg.desc || ''}`;
+        else {
+          t = condTxt + `Gọi hàm ${tg.name}, một hàm viết sẵn ngay trong form này để dùng lại nhiều lần. ${tg.desc || ''}` + (n.group ? ' Ta đi vào bên trong hàm này.' : '');
+          if (s.show) t += ` Kết quả được gán cho ${s.show} để hiện lên màn hình.`;
+        }
+      } else if (s.t === 'db') {
+        if (n.kind === 'dec') { t = `Dựa vào kết quả truy vấn vừa rồi, code kiểm tra: nếu ${s.thenCond} thì ném ra lỗi ${qt(s.then)} và dừng ngay tại đây. Lỗi này được form bắt lại và hiện thông báo cho người dùng. Nếu không thì chạy tiếp.`; break; }
+        const ops = s.ops.filter(o => OPS[o] && !['AsQueryable', 'Database'].includes(o));
+        if (s.ops.includes('BeginTransaction')) t = 'Mở một transaction, tức là một giao dịch. Mọi lệnh ghi dữ liệu phía sau được gom lại: hoặc tất cả cùng thành công khi gọi Commit, hoặc nếu giữa chừng có lỗi thì tất cả bị hủy, cơ sở dữ liệu không bị ghi dở dang.';
+        else if (s.ops.includes('Commit')) t = 'Gọi Commit để xác nhận transaction. Đến lúc này mọi thay đổi ở trên mới thật sự được lưu cố định vào SQL Server.';
+        else if (s.ops.includes('SaveChanges') && !s.tables.length) t = 'Gọi SaveChanges. Entity Framework xem lại mọi thay đổi đang chờ, như dòng mới thêm, dòng bị sửa, dòng bị xóa, rồi sinh ra các câu lệnh INSERT, UPDATE, DELETE tương ứng và gửi xuống SQL Server.';
+        else {
+          t = condTxt + s.text.replace(/ — chưa chạy.*$/, '') + '. ';
+          if (ops.length) t += 'Trong câu LINQ này: ' + ops.map(o => `${o} nghĩa là ${OPS[o][1].charAt(0).toLowerCase() + OPS[o][1].slice(1)}`).join('; ') + '. ';
+          const sql = [...new Set(ops.map(o => OPS[o][0]).filter(x => x && !x.startsWith('(')))];
+          if (sql.length) t += `Entity Framework sẽ tự dịch câu này thành câu SQL có dạng ${sql.join(', ')}.`;
+          if (/chưa chạy/.test(s.text)) t += ' Lưu ý: dòng này mới chỉ tạo câu truy vấn, nó chỉ thật sự chạy khi gặp ToList hoặc Count ở các bước sau.';
+        }
+      } else if (s.t === 'throw') {
+        t = n.kind === 'dec'
+          ? `Kiểm tra điều kiện: ${s.cond}. Nếu điều kiện này đúng, chương trình ném ra lỗi với nội dung ${qt(s.text)}, và dừng hàm ngay tại đây. Lỗi bay ngược về form, khối catch bắt lại và hiện hộp thông báo cho người dùng. Nếu điều kiện sai thì chạy tiếp xuống bước sau.`
+          : `Ném ra lỗi ${qt(s.text)}.`;
+      } else if (s.t === 'check') {
+        t = `Kiểm tra dữ liệu nhập bằng hàm dùng chung trong lớp KiemTra: ${s.text}. Nếu không đạt, hàm ném ra lỗi ${qt(KT_MSG(s.text))}, và việc lưu dừng lại.`;
+      } else if (s.t === 'msg') {
+        if (s.m === 'ask') t = n.kind === 'dec'
+          ? `Chương trình hiện hộp thoại hỏi người dùng: ${qt(s.text)}. Nếu người dùng chọn No, thì ${n.err.charAt(0).toLowerCase() + n.err.slice(1)}. Chọn Yes thì mới đi tiếp. Đây là bước chống bấm nhầm.`
+          : `Chương trình hiện hộp thoại hỏi người dùng: ${qt(s.text)}. ${s.after || ''}`;
+        else if (n.kind === 'dec') t = `Kiểm tra điều kiện: ${s.cond}. Nếu đúng, hiện cảnh báo ${qt(s.text)}, rồi dừng lại bằng lệnh return, không làm các bước sau. Nếu sai thì đi tiếp.`;
+        else t = condTxt + `Hiện hộp thông báo: ${qt(s.text)}. ${s.after || ''}`;
+      } else if (s.t === 'form') t = condTxt + `Mở màn hình ${s.title}.` + (s.dialog ? ' Màn hình được mở bằng ShowDialog, nghĩa là dạng hộp thoại: code dừng ở dòng này, chờ người dùng đóng hộp thoại rồi mới chạy tiếp.' : '');
+      else if (s.t === 'ev') { const tg = M[s.target]; t = `Gắn sự kiện ${s.ev} bằng code, với toán tử cộng bằng. Từ giờ mỗi khi sự kiện này xảy ra, hàm ${tg ? tg.name : ''} được gọi. ${tg ? tg.desc : ''}`; }
+    }
+  }
+  if (s && s.note && n.kind !== 'start') t += ' Tài liệu Word ghi chú thêm: ' + s.note.map(runsTxt).join(' ');
+  return t.replace(/\s+/g, ' ').trim();
+}
+const SPEAK_CODE = c => String(c).replace(/=>/g, ' sao cho ').replace(/==/g, ' bằng ').replace(/!=/g, ' khác ').replace(/>=/g, ' lớn hơn hoặc bằng ').replace(/<=/g, ' nhỏ hơn hoặc bằng ')
+  .replace(/&&/g, ' và ').replace(/\|\|/g, ' hoặc ').replace(/>/g, ' lớn hơn ').replace(/</g, ' nhỏ hơn ').replace(/!\s*/g, ' không ').replace(/\bis not\b/g, ' không phải là ').replace(/\bnull\b/g, ' null ').replace(/[._]/g, ' ').replace(/[(){}\[\];]/g, ' ');
+function speechOf(n, t) {
+  let x = t;
+  const s = n.s;
+  for (const c of [s && s.cond, s && s.thenCond]) if (c) x = x.split(c).join(SPEAK_CODE(c));
+  return x.replace(/[“”«»"]/g, '').replace(/→/g, ', ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ');
+}
+
+function lessonNodes(id, title, isAction) {
+  const nodes = flowNodes(id, title);
+  const root = M[id];
+  nodes[0].root = id; nodes[0].isAction = isAction;
+  const svcs = new Set(), tbls = new Set(), wr = new Set();
+  for (const n of nodes) {
+    if (n.s && n.s.t === 'call' && M[n.s.target] && M[n.s.target].layer === 'Service') svcs.add(short(n.s.target));
+    if (n.s && n.s.t === 'db') for (const t of n.s.tables) { tbls.add(t); if (n.s.ops.some(o => WRITE_OPS.includes(o))) wr.add(t); }
+  }
+  const end = nodes.find(n => n.kind === 'end');
+  if (end) end.summary = `Xong. Tóm tắt lại: ${isAction ? 'thao tác' : 'hàm'} này ` + (svcs.size ? `gọi ${svcs.size} hàm nghiệp vụ là ${[...svcs].join(', ')}` : 'không gọi tầng nghiệp vụ') + (tbls.size ? `, và làm việc với ${tbls.size === 1 ? 'bảng' : 'các bảng'} ${[...tbls].join(', ')}${wr.size ? `, trong đó có ghi dữ liệu vào ${[...wr].join(', ')}` : ''}.` : ', không truy vấn cơ sở dữ liệu.') + (root.layer === 'Form' ? ' Dòng chảy luôn là: giao diện, rồi nghiệp vụ, rồi cơ sở dữ liệu, rồi kết quả quay ngược lên màn hình.' : '');
+  nodes.forEach(n => { n.lt = lessonText(n); });
+  return nodes;
+}
+function plainProse(ci) {
+  if (ci == null) return '';
+  const s = D.doc[ci].sections[0];
+  return s.items.filter(i => i.k === 'p' || i.k === 'li').map(i => runsTxt(i.runs)).join(' ').replace(/\s+/g, ' ').slice(0, 700);
+}
+function buildLesson(spec) {
+  const chapters = [];
+  if (spec.form || spec.forms) for (const cls of (spec.forms || [spec.form])) {
+    const ci = CH_OF[cls]; const pre = spec.forms ? formTitle(cls) + ' › ' : '';
+    const acts = actionsOf(cls);
+    const figs = ci != null ? D.doc[ci].sections.flatMap(s => s.items.filter(i => i.k === 'fig')) : [];
+    const intro = `Bài giảng: màn hình ${formTitle(cls)}, lớp ${cls}. ${plainProse(ci)} Màn hình này có ${acts.length} việc mà người dùng có thể làm: ${acts.map((a, i) => (i + 1) + ', ' + a.titles[0].replace(/[“”]/g, '')).join('; ')}. Ta sẽ đi qua lần lượt từng việc. Bạn có thể bấm nút tới, lùi, hoặc kéo thanh trượt ở dưới để nhảy tới bước bất kỳ.`;
+    chapters.push({title: pre + 'Giới thiệu màn hình', left: (figs[0] ? figHtml(figs[0]) : '') + (overviewSvg(cls) || ''), nodes: [{kind: 'intro', lt: intro, text: intro}]});
+    acts.forEach(a => chapters.push({title: pre + a.titles[0], id: a.id, nodes: lessonNodes(a.id, '🖱 ' + a.titles[0], true)}));
+  } else chapters.push({title: short(spec.m) + '()', id: spec.m, nodes: lessonNodes(spec.m, '▶ Bắt đầu ' + M[spec.m].name + '()', false)});
+  chapters.forEach(c => { if (!c.left) c.left = flowSvg(c.nodes); });
+  const flat = []; chapters.forEach((c, ci) => c.nodes.forEach((n, i) => flat.push({ci, i})));
+  return {title: spec.forms ? (WHO ? 'Phần của ' + WHO.ten : 'Nhiều màn hình') : spec.form ? formTitle(spec.form) : short(spec.m), chapters, flat};
+}
+
+const LS = {L: null, k: 0, ci: -1, playing: false, timer: null, voice: null, utt: [], gen: 0};
+function lsEnsure() {
+  if (document.getElementById('ls')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div id="ls" class="ls" hidden><div class="lsbox">
+    <div class="lshd"><div style="min-width:0"><div class="lsti" id="lsTi"></div><div class="lsch" id="lsCh"></div></div>
+      <button id="lsX" title="Đóng bài giảng (Esc)">✕ Đóng</button></div>
+    <div class="lsbody"><div class="lsl" id="lsL"></div>
+      <div class="lsr"><div class="lsst" id="lsSt"></div><div class="lstx" id="lsTx"></div><div class="lscode" id="lsCode"></div></div></div>
+    <div class="lsft">
+      <div class="lstrack" id="lsTrack"></div>
+      <input type="range" id="lsR" min="0" value="0" step="1">
+      <div class="lsbar">
+        <button id="lsFirst" title="Về đầu">⏮</button><button id="lsPrev" title="Bước trước (←)">◀</button>
+        <button id="lsPlay" class="play" title="Phát / tạm dừng (Space)">▶ Phát</button>
+        <button id="lsNext" title="Bước sau (→)">▶</button><button id="lsNextCh" title="Sang thao tác sau">⏭</button>
+        <label><input type="checkbox" id="lsVo" checked> 🔊 Giọng đọc</label>
+        <label>Tốc độ <select id="lsRate"><option>0.8</option><option selected>1</option><option>1.2</option><option>1.4</option></select></label>
+        <span id="lsCount" class="lscount"></span>
+      </div>
+      <div id="lsMsg" class="lsmsg"></div>
+    </div></div></div>`);
+  const $ = id => document.getElementById(id);
+  $('lsX').onclick = lsClose;
+  $('lsPrev').onclick = () => lsGo(LS.k - 1, true);
+  $('lsNext').onclick = () => lsGo(LS.k + 1, true);
+  $('lsFirst').onclick = () => lsGo(0, true);
+  $('lsNextCh').onclick = () => { const c = LS.L.flat[LS.k].ci; const k = LS.L.flat.findIndex(f => f.ci > c); if (k >= 0) lsGo(k, true); };
+  $('lsPlay').onclick = () => lsPlay(!LS.playing);
+  $('lsR').oninput = e => lsGo(+e.target.value, true);
+  $('lsVo').onchange = () => { if (LS.playing) lsGo(LS.k, false); else speechSynthesis.cancel(); };
+  $('lsRate').onchange = () => { if (LS.playing) lsGo(LS.k, false); };
+  document.addEventListener('keydown', e => {
+    if ($('ls').hidden) return;
+    if (e.key === 'Escape') lsClose();
+    else if (e.key === 'ArrowRight') { lsGo(LS.k + 1, true); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { lsGo(LS.k - 1, true); e.preventDefault(); }
+    else if (e.key === ' ') { lsPlay(!LS.playing); e.preventDefault(); }
+  });
+  window.addEventListener('hashchange', () => { if (!$('ls').hidden) lsClose(); });
+  const pick = () => {
+    const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang));
+    LS.voice = vs.find(v => /HoaiMy/i.test(v.name)) || vs.find(v => /Natural|Online/i.test(v.name)) || vs[0] || null;
+    $('lsMsg').innerHTML = LS.voice ? `Giọng đọc: <b>${esc(LS.voice.name)}</b>` : '⚠ Trình duyệt này chưa có giọng đọc tiếng Việt nên bài giảng sẽ tự chuyển bước theo thời gian (không có tiếng). Cách có giọng đọc: mở file này bằng <b>Microsoft Edge</b> (có sẵn giọng HoaiMy / NamMinh), hoặc vào Windows Settings › Time &amp; language › Speech › Add voices › chọn <b>Tiếng Việt</b>.';
+  };
+  if ('speechSynthesis' in window) { pick(); speechSynthesis.onvoiceschanged = pick; } else $('lsMsg').textContent = 'Trình duyệt không hỗ trợ giọng đọc.';
+}
+function lsOpen(spec, startId) {
+  lsEnsure();
+  LS.L = buildLesson(spec); LS.ci = -1;
+  const $ = id => document.getElementById(id);
+  $('ls').hidden = false; document.body.style.overflow = 'hidden';
+  $('lsTi').textContent = '🎓 Bài giảng: ' + LS.L.title;
+  $('lsR').max = LS.L.flat.length - 1;
+  const tot = LS.L.flat.length;
+  $('lsTrack').innerHTML = LS.L.chapters.map((c, ci) => `<div class="seg" data-ci="${ci}" style="flex:${c.nodes.length}" title="${esc(c.title)}"><span>${ci}. ${esc(c.title)}</span></div>`).join('');
+  $('lsTrack').querySelectorAll('.seg').forEach(s => s.onclick = () => lsGo(LS.L.flat.findIndex(f => f.ci === +s.dataset.ci), true));
+  let k = 0; if (startId) { const ci = LS.L.chapters.findIndex(c => c.id === startId); if (ci >= 0) k = LS.L.flat.findIndex(f => f.ci === ci); }
+  lsGo(k, true);
+}
+function lsClose() {
+  LS.playing = false; LS.gen++; clearTimeout(LS.timer); if ('speechSynthesis' in window) speechSynthesis.cancel();
+  document.getElementById('ls').hidden = true; document.body.style.overflow = '';
+}
+function lsPlay(on) {
+  LS.playing = on;
+  const b = document.getElementById('lsPlay'); b.textContent = on ? '⏸ Tạm dừng' : '▶ Phát';
+  if (on) lsGo(LS.k, false); else { LS.gen++; clearTimeout(LS.timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+}
+function lsGo(k, user) {
+  const L = LS.L; if (!L) return;
+  if (k < 0 || k >= L.flat.length) { if (k >= L.flat.length) lsPlay(false); return; }
+  LS.k = k; LS.gen++; const gen = LS.gen;
+  clearTimeout(LS.timer); if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const {ci, i} = L.flat[k]; const ch = L.chapters[ci]; const n = ch.nodes[i];
+  const $ = id => document.getElementById(id);
+  if (LS.ci !== ci) { $('lsL').innerHTML = ch.left; $('lsL').scrollTop = 0; LS.ci = ci; }
+  $('lsL').querySelectorAll('g.fnode').forEach(g => { const d = +g.dataset.i; g.classList.toggle('cur', d === i); g.classList.toggle('past', d < i); g.classList.toggle('fut', d > i); });
+  const cur = $('lsL').querySelector(`g.fnode[data-i="${i}"]`);
+  if (cur) { const box = $('lsL'), r = cur.getBoundingClientRect(), br = box.getBoundingClientRect(); box.scrollTo({top: box.scrollTop + r.top - br.top - box.clientHeight / 2 + r.height / 2, behavior: 'smooth'}); }
+  $('lsCh').innerHTML = `Phần ${ci}/${L.chapters.length - 1}: <b>${esc(ch.title)}</b>`;
+  const laneName = n.kind === 'intro' ? 'Giới thiệu' : n.kind === 'start' ? 'Bắt đầu' : n.kind === 'end' ? 'Kết thúc' : ['Giao diện', 'Nghiệp vụ', 'CSDL'][n.lane] || '';
+  $('lsSt').innerHTML = `<span class="lsno">Bước ${i + 1}/${ch.nodes.length}</span> <span class="lane l-${['ui', 'svc', 'db'][n.lane] || 'ui'}">${esc(laneName)}</span> <b>${esc(n.title || (n.kind === 'dec' ? 'Kiểm tra điều kiện' : n.kind === 'intro' ? 'Màn hình ' + LS.L.title : n.text || ''))}</b>`;
+  $('lsTx').innerHTML = esc(n.lt || '').replace(/“([^”]*)”/g, '<q>$1</q>');
+  // code
+  let file = null, line = null, from = null, to = null;
+  if (n.s && n.mid) { file = M[n.mid].file; line = n.s.line; from = Math.max(1, line - 2); to = line + 3; }
+  else if (n.kind === 'start' && n.root) { const m = M[n.root]; file = m.file; line = m.start; from = m.start; to = Math.min(m.end, m.start + 6); }
+  if (file) {
+    $('lsCode').innerHTML = `<div class="hint">📄 ${esc(file)} — dòng ${line}</div>` + codeBlock(file, from, Math.min(to, D.files[file].length));
+    const row = $('lsCode').querySelector('#L' + line); if (row) row.classList.add('lshl');
+  } else $('lsCode').innerHTML = '';
+  $('lsR').value = k;
+  $('lsCount').textContent = `${k + 1} / ${L.flat.length}`;
+  $('lsTrack').querySelectorAll('.seg').forEach(s => s.classList.toggle('on', +s.dataset.ci === ci));
+  if (!LS.playing) return;
+  const rate = +$('lsRate').value;
+  const next = () => { if (gen === LS.gen && LS.playing) LS.timer = setTimeout(() => { if (gen === LS.gen) lsGo(LS.k + 1, false); }, 700); };
+  if ($('lsVo').checked && LS.voice) {
+    const txt = speechOf(n, n.lt || '');
+    const parts = txt.match(/[^.!?;:]+[.!?;:]*/g) || [txt];   // chia câu ngắn để giọng đọc không bị cắt giữa chừng
+    parts.forEach((p, j) => {
+      const u = new SpeechSynthesisUtterance(p.trim()); u.voice = LS.voice; u.lang = LS.voice.lang; u.rate = rate;
+      if (j === parts.length - 1) { u.onend = next; u.onerror = next; }
+      speechSynthesis.speak(u);
+    });
+  } else LS.timer = setTimeout(() => { if (gen === LS.gen) lsGo(LS.k + 1, false); }, Math.max(2500, (n.lt || '').length * 55 / rate));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.lsgo'); if (!b) return;
+  e.preventDefault();
+  const [kind, val, start] = b.dataset.ls.split('|');
+  lsOpen(kind === 'forms' ? {forms: val.split(',')} : kind === 'form' ? {form: val} : {m: val}, start);
+});
+
+/* ---------- PHÂN CÔNG: trang "Phần của bạn" ---------- */
+const WHO_KEY = (() => { try { return JSON.parse(document.getElementById('who').textContent); } catch (e) { return null; } })();
+const TEAM = D.team || [];
+const WHO = TEAM.find(p => p.key === WHO_KEY) || null;
+const OWNER = {};
+for (const p of TEAM) [...p.service, ...p.form, ...p.utils, ...p.bang.map(t => 'Item' + t)].forEach(c => OWNER[c] = p.ten);
+const ownerTag = cls => OWNER[cls] ? `<span class="own${WHO && OWNER[cls] === WHO.ten ? ' me' : ''}">👤 ${esc(OWNER[cls])}</span>` : '';
+const ckKey = id => 'hoc:' + (WHO ? WHO.key : '') + ':' + id;
+const ck = (id, label) => `<label class="ck"><input type="checkbox" data-ck="${esc(id)}" ${localStorage.getItem(ckKey(id)) ? 'checked' : ''}> ${label}</label>`;
+document.addEventListener('change', e => {
+  const c = e.target.closest('input[data-ck]'); if (!c) return;
+  if (c.checked) localStorage.setItem(ckKey(c.dataset.ck), 1); else localStorage.removeItem(ckKey(c.dataset.ck));
+  updProg();
+});
+function updProg() {
+  const all = V.querySelectorAll('input[data-ck]'); if (!all.length) return;
+  const done = [...all].filter(x => x.checked).length;
+  const b = document.getElementById('prog'); if (b) { b.style.width = (100 * done / all.length) + '%'; document.getElementById('progT').textContent = `Đã học ${done}/${all.length} mục`; }
+}
+const INTERESTING = ['Join', 'GroupBy', 'Any', 'All', 'Skip', 'Take', 'Distinct', 'Count', 'Sum', 'Max', 'Min', 'Average', 'FirstOrDefault', 'Find', 'OrderBy', 'OrderByDescending', 'Where', 'Contains', 'Add', 'Remove', 'BeginTransaction'];
+function pageWho() {
+  const p = WHO;
+  const mine = cls => OWNER[cls] === p.ten;
+  const svcMembers = D.members.filter(m => p.service.includes(m.cls) && !m.auto && m.kind !== 'prop');
+  const utilMembers = D.members.filter(m => p.utils.includes(m.cls) && !m.auto);
+  const nSlides = (() => { try { return buildLesson({forms: p.form}).flat.length; } catch (e) { return 0; } })();
+  // LINQ tiêu biểu
+  const linq = [];
+  for (const m of svcMembers) for (const s of (m.steps || [])) if (s.t === 'db' && s.tables.length && s.ops.some(o => INTERESTING.includes(o))) linq.push({m, s});
+  // chỗ nối với phần người khác
+  const out = [], inc = [];
+  for (const m of D.members) {
+    if (m.auto) continue;
+    for (const c of m.calls) {
+      const t = M[c.target]; if (!t || t.auto || t.kind === 'ctor' || t.layer === 'Utils' || m.layer === 'Utils') continue;
+      const a = OWNER[m.cls], b = OWNER[t.cls];
+      if (!a || !b || a === b) continue;
+      if (a === p.ten) out.push({m, t, line: c.line}); else if (b === p.ten) inc.push({m, t, line: c.line});
+    }
+    for (const c of m.calls) if (c.kind === 'new' && FORMCLS.has(c.cls) && OWNER[m.cls] && OWNER[c.cls] && OWNER[m.cls] !== OWNER[c.cls]) {
+      if (OWNER[m.cls] === p.ten) out.push({m, form: c.cls, line: c.line}); else if (OWNER[c.cls] === p.ten) inc.push({m, form: c.cls, line: c.line});
+    }
+  }
+  const uniq = arr => { const s = new Set(); return arr.filter(x => { const k = x.m.id + '>' + (x.t ? x.t.id : x.form); if (s.has(k)) return false; s.add(k); return true; }); };
+  const linkRow = x => `<li>${mLink(x.m.id)} <span class="hint">(${esc(OWNER[x.m.cls])}, <a href="${fHref(x.m.file, x.line)}">${esc(x.m.file)}:${x.line}</a>)</span> → ${x.t ? mLink(x.t.id) + ` <span class="hint">(${esc(OWNER[x.t.cls])})</span> — ${esc(shortDesc(x.t))}` : `mở màn hình <a href="#/form/${x.form}">${esc(formTitle(x.form))}</a> <span class="hint">(${esc(OWNER[x.form])})</span>`}</li>`;
+  // câu hỏi trong tài liệu Word
+  const qa = [];
+  for (const cls of p.form) { const ci = CH_OF[cls]; if (ci == null) continue; let q = null; for (const s of D.doc[ci].sections) for (const it of s.items) { if (it.k === 'q') q = {cls, q: it.text}; else if (it.k === 'a' && q) { q.a = it.runs; qa.push(q); q = null; } } }
+  const step = (n, title, time, body) => `<div class="wstep"><div class="wsh"><span class="num">${n}</span><div><div class="wst">${title}</div><div class="hint">${time}</div></div></div><div class="wsb">${body}</div></div>`;
+  V.innerHTML = `
+  <div class="whohd"><div><div class="hint" style="color:#c7d2fe">Bản riêng cho thành viên nhóm 6</div><h2>📘 Phần của ${esc(p.ten)} — ${esc(p.hoTen)}${p.vaiTro ? ' (' + esc(p.vaiTro) + ')' : ''}</h2>
+    <div>Chức năng phụ trách: ${esc(p.chucNang)}.</div><div>LINQ tiêu biểu: ${esc(p.linq)}.</div></div></div>
+  <div class="kpi"><div><b>${p.form.length}</b>màn hình</div><div><b>${p.service.length}</b>lớp Service</div><div><b>${svcMembers.length}</b>hàm Service</div><div><b>${p.bang.length}</b>bảng SQL</div><div><b>${nSlides}</b>bước bài giảng</div></div>
+  <button class="lsgo big" data-ls="forms|${p.form.join(',')}">🎓 Học toàn bộ phần của ${esc(p.ten)} theo kiểu bài giảng — ${p.form.length} màn hình, có giọng đọc</button>
+  <div class="progw"><div class="progb"><div id="prog"></div></div><span id="progT"></span></div>
+  <p class="hint">Học theo thứ tự các bước dưới. Học xong mục nào thì tích ô của mục đó (trình duyệt tự nhớ). Mọi tên màu xanh đều bấm được để xem code, sơ đồ và bài giảng.</p>
+
+  ${step(1, 'Nắm phần chạy chung của cả chương trình', 'khoảng 15 phút — ai cũng phải biết', `
+    <ul class="lst">
+      <li>${ck('chung:main', '')}${mLink('Program.Main', 'Program.Main')}: ${esc(M['Program.Main'].desc)}</li>
+      <li>${ck('chung:db', '')}<a href="${fHref('Models/MyDbContext.cs', 1)}">MyDbContext</a>: lớp Entity Framework đại diện cho cả CSDL; mỗi <code>DbSet</code> là một bảng. Service nào cũng mở nó bằng <code>using var db = new MyDbContext()</code>.</li>
+      <li>${ck('chung:mo', '')}${mLink('FormMain.MoManHinh', 'FormMain.MoManHinh')}: cách mọi màn hình được nhúng vào giữa màn hình chính.</li>
+      <li>${ck('chung:loi', '')}${mLink('ThongBao.XuLyLoi', 'ThongBao.XuLyLoi')}: Service ném Exception → form bắt bằng try/catch → hàm này hiện lỗi.</li>
+      <li>${ck('chung:tang', '')}Luồng 3 tầng: <b>Form</b> (giao diện) gọi <b>Service</b> (nghiệp vụ, LINQ) đọc/ghi <b>bảng SQL</b> — xem <a href="#/">sơ đồ kiến trúc</a> ở bản đầy đủ.</li>
+    </ul>`)}
+
+  ${step(2, `Các bảng CSDL của ${esc(p.ten)}`, 'biết từng cột, khóa chính, khóa ngoại', `<ul class="lst">${p.bang.map(t => `<li>${ck('bang:' + t, '')}<a href="#/table/${t}" style="color:var(--DB);font-weight:700">${t}</a> — lớp model <a href="${fHref(D.tables[t].modelFile, 1)}">${esc(D.tables[t].modelFile)}</a></li>`).join('')}</ul>`)}
+
+  ${step(3, `Các màn hình của ${esc(p.ten)}`, 'mỗi màn hình: xem bài giảng, rồi tự mở form trong Visual Studio đối chiếu', p.form.map(cls => {
+    const acts = actionsOf(cls);
+    return `<div class="wform">${ck('form:' + cls, `<a href="#/form/${cls}"><b>${esc(formTitle(cls))}</b></a> <span class="hint mono">${cls}</span>`)}
+      <button class="lsgo" data-ls="form|${cls}">🎓 Học màn hình này</button>
+      <div class="hint" style="margin:4px 0 0 26px">${acts.length} thao tác: ${acts.map(a => esc(a.titles[0])).join(' · ')}</div></div>`;
+  }).join(''))}
+
+  ${step(4, `Các hàm Service của ${esc(p.ten)}`, 'phần thầy hay hỏi nhất: kiểm tra dữ liệu, LINQ, SaveChanges, transaction', p.service.map(sc => {
+    const ms = svcMembers.filter(m => m.cls === sc);
+    return `<div class="wsvc">${ck('svc:' + sc, `<b>${sc}</b>`)} <span class="hint">${ms.length} hàm</span>
+      <table class="tb"><tr><th>Hàm</th><th>Làm gì</th><th></th></tr>${ms.map(m => `<tr><td>${mLink(m.id, short(m.id).split('.')[1] + '()')}</td><td>${esc(m.desc || m.xmldoc || '')}</td><td style="white-space:nowrap">${(m.steps || []).length > 1 ? `<button class="lsgo" data-ls="m|${m.id}">🎓 Học</button>` : ''}</td></tr>`).join('')}</table></div>`;
+  }).join(''))}
+
+  ${step(5, 'Các câu LINQ phải tự giải thích được', `${linq.length} chỗ truy vấn trong Service của ${esc(p.ten)} — bấm để xem đúng dòng code`, linq.length ? `<table class="tb"><tr><th>Hàm</th><th>Truy vấn</th><th>Toán tử</th></tr>${linq.map(x => `<tr><td>${mLink(x.m.id)} <a class="hint" href="${fHref(x.m.file, x.s.line)}">dòng ${x.s.line}</a></td><td>${esc(x.s.text.replace(/ — chưa chạy.*$/, ''))}</td><td>${opsHtml(x.s.ops)}</td></tr>`).join('')}</table>
+    <p class="hint">Rê chuột vào nhãn toán tử để xem nghĩa. Nguyên lý cần nói được: câu LINQ trên <code>db.Bảng</code> chưa chạy ngay; khi gặp <code>ToList()</code>, <code>Count()</code>, <code>FirstOrDefault()</code>… EF Core mới dịch cả câu thành một câu SQL và gửi xuống SQL Server.</p>` : '<p class="empty">Không có.</p>')}
+
+  ${step(6, 'Chỗ phần của bạn nối với phần của người khác', 'khi bảo vệ hay bị hỏi: “chỗ này gọi sang đâu?”', `
+    <p class="hint">Chỉ liệt kê chỗ gọi sang <b>Service</b> hoặc <b>mở màn hình</b> của người khác. Các hàm tiện ích dùng chung (ThongBao, GiaoDien, KiemTra…) màn hình nào cũng gọi nên không liệt kê ở đây.</p>
+    ${ck('noi:ra', `<b>Phần của ${esc(p.ten)} gọi sang người khác</b> (${uniq(out).length})`)}<ul class="lst">${uniq(out).map(linkRow).join('') || '<li class="empty">Không có</li>'}</ul>
+    ${ck('noi:vao', `<b>Người khác gọi vào phần của ${esc(p.ten)}</b> (${uniq(inc).length})`)}<ul class="lst">${uniq(inc).map(linkRow).join('') || '<li class="empty">Không có</li>'}</ul>`)}
+
+  ${utilMembers.length ? step(7, `Lớp tiện ích (Utils) ${esc(p.ten)} phụ trách`, 'nhỏ nhưng được dùng ở mọi màn hình', `<ul class="lst">${utilMembers.map(m => `<li>${mLink(m.id)} — ${esc(m.desc || m.xmldoc || '')}</li>`).join('')}</ul>${ck('utils', 'Đã nắm các lớp tiện ích')}`) : ''}
+
+  ${step(utilMembers.length ? 8 : 7, 'Tự kiểm tra: câu hỏi thầy có thể hỏi', `${qa.length} câu lấy từ file Word giải thích chức năng — tự trả lời trước, rồi mới bấm xem gợi ý`, qa.map((x, i) => `<details class="qa2"><summary>${ck('qa:' + i, '')}<b>${esc(formTitle(x.cls))}:</b> ${esc(x.q)}</summary><div>💡 ${runsHtml(x.a).replace(/^<b>Gợi ý trả lời:<\/b>\s*/, '')}</div></details>`).join(''))}
+  `;
+  updProg();
+}
+
+/* ---------- các trang ---------- */
+const V = document.getElementById('view');
+function setCur(h) {
+  document.querySelectorAll('#tree .tn.cur').forEach(x => x.classList.remove('cur'));
+  const el = document.querySelector(`#tree .tn[data-h="${CSS.escape(h)}"]`);
+  if (el) { el.classList.add('cur'); let li = el.closest('li'); while (li) { li.classList.remove('closed'); const t = li.querySelector(':scope>.tn .tg'); if (t && t.textContent === '▶') t.textContent = '▼'; li = li.parentElement.closest('li'); } }
+}
+function docSection(ci, si, opts = {}) {
+  const s = D.doc[ci].sections[si]; let h = '';
+  if (s.title && !opts.noTitle) h += `<h${s.level === 3 ? 4 : 3}>${esc(s.title)}</h${s.level === 3 ? 4 : 3}>`;
+  for (const it of s.items) {
+    if (opts.proseOnly && !['p', 'li', 'q', 'a'].includes(it.k)) continue;
+    if (it.k === 'p') h += `<p class="docp">${runsHtml(it.runs)}</p>`;
+    else if (it.k === 'li') h += `<div class="docli">• ${runsHtml(it.runs)}</div>`;
+    else if (it.k === 'q') h += `<div class="qa"><div class="q">❓ ${esc(it.text)}</div>`;
+    else if (it.k === 'a') h += `<div>💡 ${runsHtml(it.runs).replace(/^<b>Gợi ý trả lời:<\/b>\s*/, '')}</div></div>`;
+    else if (it.k === 'fig') h += figHtml(it);
+    else if (it.k === 'tbl') h += tableHtml(it.rows);
+    else if (it.k === 'code') {
+      h += codeBlock(it.file, it.a, it.b);
+      if (it.members && it.members.length) h += `<div class="hint" style="margin:-4px 0 10px">Thuộc hàm: ${it.members.map(id => mLink(id)).join(', ')}</div>`;
+    }
+  }
+  return h;
+}
+function figHtml(it) {
+  return `<div class="fig"><img src="${IMG_DIR + esc(it.img)}" alt="${esc(it.cap)}" loading="lazy" onerror="this.outerHTML='<div class=miss>Không thấy ảnh ${esc(it.img)} – cần để file HTML cùng thư mục với thư mục AnhGiaiThich</div>'" onclick="zoomImg(this.src)"><div class="cap"><b>${esc(it.no)}:</b> ${esc(it.cap)}</div></div>`;
+}
+function zoomImg(src) { const z = document.getElementById('zoom'); z.querySelector('img').src = src; z.style.display = 'flex'; }
+function tableHtml(rows) {
+  if (!rows.length) return '';
+  const hd = rows[0]; const body = rows.slice(1);
+  const linkCell = t => {
+    let s = esc(t);
+    s = s.replace(/\b([a-z]\w*_\w+|\w+_Click)\b/g, w => { const ids = byName[w]; return ids && ids.length === 1 ? `<a href="${mHref(ids[0])}">${w}</a>` : w; });
+    return s;
+  };
+  return `<table class="tb"><tr>${hd.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${body.map(r => `<tr>${r.map(c => `<td>${linkCell(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+
+function pageHome() {
+  const nForm = FORMCLS.size, nSvc = Object.keys(D.classes).filter(k => /Service$/.test(k)).length;
+  const nM = D.members.filter(m => !m.auto && !/InitializeComponent|Dispose/.test(m.name)).length;
+  const nQ = D.members.reduce((a, m) => a + m.db.length, 0);
+  V.innerHTML = `
+  <h2 class="ti">Bản đồ toàn bộ chương trình</h2>
+  <p class="hint">Trang này được tạo tự động từ mã nguồn thật trong thư mục <code>QuanLyKhachSan/</code> và từ file Word <i>GiaiThichChucNang_QuanLyKhachSan.docx</i>. Mỗi tên hàm, tên bảng, tên màn hình màu xanh/đỏ đều bấm được để đi sâu xuống.</p>
+  <div class="kpi"><div><b>${nForm}</b>màn hình</div><div><b>${nSvc}</b>lớp Service</div><div><b>${nM}</b>hàm / thuộc tính</div><div><b>${nQ}</b>chỗ truy vấn CSDL</div><div><b>${Object.keys(D.tables).length}</b>bảng SQL</div></div>
+  <h3>Kiến trúc: dữ liệu đi qua 4 tầng</h3>
+  <div class="arch">
+    <div class="ab" style="background:var(--App)" onclick="location.hash='${mHref('Program.Main')}'"><h4>① Program.cs</h4><p>Hàm <code>Main</code>: mở FormLogin → đăng nhập đúng thì mở FormMain → đăng xuất thì quay lại đăng nhập.</p></div>
+    <div class="ab" style="background:var(--Form)" onclick="location.hash='#/form/FormMain'"><h4>② Forms (giao diện)</h4><p>Nhận thao tác người dùng (bấm nút, chọn dòng…), đọc ô nhập, gọi Service, hiển thị kết quả lên DataGridView.</p></div>
+    <div class="ab" style="background:var(--Service)" onclick="document.querySelector('.tabs [data-t=file]').click()"><h4>③ Services (nghiệp vụ)</h4><p>Kiểm tra dữ liệu, viết câu LINQ, mở <code>MyDbContext</code>, gọi <code>SaveChanges</code>, dùng transaction khi cần.</p></div>
+    <div class="ab" style="background:var(--DB)" onclick="document.querySelector('.tabs [data-t=db]').click()"><h4>④ MyDbContext → SQL Server</h4><p>Entity Framework Core dịch LINQ thành câu SQL và chạy trên ${Object.keys(D.tables).length} bảng của CSDL QuanLyKhachSan.</p></div>
+  </div>
+  <div class="utilbar" onclick="location.hash='${fHref('Utils/ThongBao.cs', 1)}'">🧰 <b>Utils</b> (dùng ở mọi tầng): ThongBao (hộp thoại), KiemTra (kiểm tra dữ liệu nhập), MaHoa (băm SHA-256), Session (người đang đăng nhập), HienThi (đổi mã → chữ), GiaoDien (tô màu bảng), CauHinh (chuỗi kết nối).</div>
+  <h3>Cách đọc một chức năng “từ cành đến rễ”</h3>
+  <ol class="lst">
+    <li>Bên trái, tab <b>Chức năng</b> là cây menu giống hệt chương trình: <i>Danh mục › Dịch vụ</i>…</li>
+    <li>Bấm vào một màn hình để xem: ảnh chụp, các control và sự kiện của nó, và tab <b>Luồng xử lý</b>: mỗi nút bấm là một thẻ, bên trong là các bước đánh số viết bằng lời.</li>
+    <li>Bấm tên một hàm để xem code thật (có số dòng), <span style="background:var(--note-bg);padding:0 4px">💬 giải thích</span> lấy từ file Word, dòng <span style="background:var(--call-bg);padding:0 4px">↪ gọi hàm khác</span> và dòng <span style="background:var(--db-bg);padding:0 4px">🗄 truy vấn CSDL</span>.</li>
+    <li>Trong code, chữ <a class="lm" style="font-weight:600">xanh đậm</a> là hàm bấm vào được, chữ <span style="color:var(--DB);font-weight:600">đỏ</span> là bảng SQL.</li>
+    <li>Mỗi trang hàm có mục <b>Đường đi từ giao diện</b> (hàm này được gọi từ nút nào) và <b>Hàm này làm gì, theo từng bước</b> (gọi tiếp hàm nào, kiểm tra gì, đụng tới bảng SQL nào).</li>
+  </ol>
+  <button class="lsgo big" data-ls="form|FormDatPhong|FormDatPhong.btnDatPhong_Click">🎓 Xem thử bài giảng: Đặt phòng (có giọng đọc)</button>
+  <h3>Ví dụ: luồng Đặt phòng từ nút bấm tới CSDL</h3>
+  ${HOWTO}${actionCard({id: 'FormDatPhong.btnDatPhong_Click', titles: ['Khi bấm nút “Xác nhận đặt phòng”'], hows: ['btnDatPhong.Click']}, 0)}
+  <h3>Chú thích màu</h3>
+  <div class="legend">${['App', 'Form', 'Service', 'Utils', 'Model', 'DTO', 'DB'].map(l => `<span><span class="sw" style="background:var(--${l})"></span>${LAYER_NAME[l]}${l === 'Form' ? ' (Forms/)' : l === 'Service' ? ' (Services/)' : l === 'Utils' ? ' (Utils/)' : ''}</span>`).join('')}</div>
+  <p class="hint" style="margin-top:20px">Lưu ý: sơ đồ được dựng bằng cách đọc mã nguồn. Nếu sửa code hoặc file Word, chạy lại <code>python TaiLieu/TaoSoDo/tao_so_do.py</code> để cập nhật trang. Tên toán tử LINQ → SQL ở các nhãn đỏ là cách EF Core dịch thông thường, dùng để hình dung; câu SQL thật do EF Core tự sinh lúc chạy.</p>`;
+}
+
+function pageForm(cls) {
+  const f = D.forms[cls] || {controls: [], formEvents: []};
+  const ci = CH_OF[cls];
+  const cf = classFile(cls);
+  const openers = OPENERS[cls] || [];
+  const openFrom = openers.map(o => {
+    const ml = (MENU_LABEL[o] || []).map(z => `${z.ctrl}${z.text ? ' “' + esc(z.text) + '”' : ''}`).join(', ');
+    return `<li>${badge(M[o].layer)} ${mLink(o)} ${ml ? `<span class="hint">(${ml})</span>` : ''} <span class="hint">${esc(M[o].file)}:${(M[o].calls.find(c => c.cls === cls) || {}).line || M[o].start}</span></li>`;
+  }).join('');
+  const figs = ci != null ? D.doc[ci].sections.flatMap(s => s.items.filter(i => i.k === 'fig')) : [];
+  const intro = ci != null ? docSection(ci, 0, {noTitle: true, proseOnly: true}) : '';
+  V.innerHTML = `
+    <div class="meta">${badge('Form')} <span>Lớp <b>${cls}</b></span> ${ownerTag(cls)} ${cf ? `· <a href="${fHref(cf.file, cf.start)}">${esc(cf.file)}</a>` : ''} ${f.designer ? `· <a href="${fHref(f.designer, 1)}">${esc(f.designer)}</a>` : ''} ${ci != null ? `· <a href="#/ch/${ci}">${esc(D.doc[ci].title.split('–')[0].trim())} trong file Word</a>` : ''}</div>
+    <h2 class="ti">🪟 ${esc(formTitle(cls))}</h2>
+    <div class="card soft">${intro || '<span class="empty">Không có đoạn giới thiệu trong tài liệu.</span>'}
+      <div style="margin-top:8px"><b>Được mở từ:</b> ${openFrom ? `<ul class="lst">${openFrom}</ul>` : cls === 'FormLogin' || cls === 'FormMain' ? mLink('Program.Main', 'Program.Main') : '<span class="empty">không tìm thấy</span>'}</div></div>
+    <div class="ptabs"><button data-p="luong" class="on">Luồng xử lý</button><button data-p="dung">Cách dựng giao diện</button><button data-p="anh">Ảnh màn hình (${figs.length})</button>${ci != null ? '<button data-p="tl">Toàn bộ chương trong Word</button>' : ''}</div>
+    <div id="pp"></div>`;
+  const panes = {
+    luong: () => flowPane(cls),
+    dung: () => buildUi(cls, f),
+    anh: () => figs.length ? figs.map(figHtml).join('') : '<p class="empty">Không có ảnh trong tài liệu.</p>',
+    tl: () => D.doc[ci].sections.map((s, si) => docSection(ci, si)).join('')
+  };
+  const pp = document.getElementById('pp');
+  const show = k => { V.querySelectorAll('.ptabs button').forEach(b => b.classList.toggle('on', b.dataset.p === k)); pp.innerHTML = panes[k](); };
+  V.querySelectorAll('.ptabs button').forEach(b => b.onclick = () => show(b.dataset.p));
+  show('luong');
+}
+function buildUi(cls, f) {
+  const ctrls = f.controls || [];
+  const byN = {}; ctrls.forEach(c => byN[c.name] = c);
+  // tìm mô tả công dụng trong bảng control của tài liệu Word
+  const purpose = {};
+  const ci = CH_OF[cls];
+  if (ci != null) for (const s of D.doc[ci].sections) for (const it of s.items) if (it.k === 'tbl' && /control/i.test(it.rows[0].join(' '))) {
+    const hd = it.rows[0].map(x => x.toLowerCase());
+    const iN = hd.findIndex(x => x.includes('tên control')), iU = hd.findIndex(x => x.includes('dùng để'));
+    for (const r of it.rows.slice(1)) { const nm = (r[iN] || '').split(/\s/)[0]; if (nm && iU >= 0) purpose[nm] = r[iU]; }
+  }
+  const roots = ctrls.filter(c => !c.parent || c.parent === cls || !byN[c.parent]);
+  const KEYP = ['Text', 'PlaceholderText', 'Dock', 'Maximum', 'DecimalPlaces', 'ThousandsSeparator', 'DropDownStyle', 'ReadOnly', 'UseSystemPasswordChar', 'Interval', 'Format', 'CustomFormat', 'ShowCheckBox', 'Spring', 'SelectionMode', 'Multiline', 'BackColor', 'Visible', 'Enabled'];
+  const row = (c, d) => {
+    const props = KEYP.filter(k => c.props[k] != null).map(k => `<span class="chip mono">${k} = ${esc(c.props[k].replace(/^System\.Windows\.Forms\./, '').replace(/^new /, ''))}</span>`).join('');
+    const evs = c.events.map(e => `<div>${esc(e.event)} → ${e.target ? mLink(e.target, e.handler) : esc(e.handler)} <a class="hint" href="${fHref(f.designer, e.line)}">(Designer dòng ${e.line})</a></div>`).join('');
+    let h = `<tr><td style="padding-left:${8 + d * 18}px"><a class="mono" href="${fHref(f.designer, c.line)}">${esc(c.name)}</a></td><td>${esc(c.type)}</td><td>${props}</td><td>${esc(purpose[c.name] || '')}</td><td>${evs}</td></tr>`;
+    for (const k of c.children) if (byN[k]) h += row(byN[k], d + 1);
+    return h;
+  };
+  return `<p class="hint">Bảng này đọc trực tiếp từ <a href="${fHref(f.designer, 1)}">${esc(f.designer)}</a> — file Visual Studio tự sinh khi kéo thả control. Thụt lề thể hiện control nằm trong control nào (GroupBox, Panel…). Cột “Công dụng” lấy từ bảng control trong file Word.</p>
+  <div class="card"><b>Các bước dựng lại màn hình này trong Visual Studio:</b>
+  <ol class="lst"><li>Thêm Form mới tên <b>${cls}</b> (Project › Add › Form (Windows Forms)).</li>
+  <li>Kéo các control trong bảng dưới từ Toolbox vào form, đặt đúng <b>Name</b> và các thuộc tính ở cột “Thuộc tính chính” (cửa sổ Properties).</li>
+  <li>Chọn control › cửa sổ Properties › biểu tượng tia sét ⚡ › nhấp đúp vào sự kiện (Click, CellClick…) để Visual Studio tạo hàm xử lý, rồi viết code như trong cột “Sự kiện”.</li>
+  ${(f.formEvents || []).length ? `<li>Sự kiện của chính form: ${(f.formEvents).map(e => `${e.event} → ${mLink(e.target, e.handler)}`).join(', ')}.</li>` : ''}
+  <li>Màn hình được nhúng vào FormMain qua <a href="${mHref('FormMain.MoManHinh')}">FormMain.MoManHinh</a> (tắt TopLevel, bỏ viền, Dock = Fill).</li></ol></div>
+  <table class="tb"><tr><th>Control</th><th>Loại</th><th>Thuộc tính chính</th><th>Công dụng (tài liệu)</th><th>Sự kiện → hàm xử lý</th></tr>${roots.map(c => row(c, 0)).join('')}</table>`;
+}
+
+function pageMember(id) {
+  const m = M[id]; if (!m) { V.innerHTML = `<p>Không tìm thấy ${esc(id)}</p>`; return; }
+  const paths = pathsUp(id);
+  const ml = MENU_LABEL[id] || [];
+  const docRefs = (m.docRefs || []);
+  let docH = '';
+  for (const r of docRefs) {
+    const s = D.doc[r.ch].sections[r.sec];
+    const prose = s.items.filter(i => ['p', 'li'].includes(i.k));
+    docH += `<div class="card soft"><div class="meta">📘 <a href="#/ch/${r.ch}">${esc(D.doc[r.ch].title.split('–')[0].trim())}</a> › <b>${esc(s.title || D.doc[r.ch].title)}</b></div>${prose.map(i => i.k === 'p' ? `<p class="docp">${runsHtml(i.runs)}</p>` : `<div class="docli">• ${runsHtml(i.runs)}</div>`).join('') || '<span class="hint">(giải thích chi tiết từng dòng nằm ngay trong khung code bên dưới)</span>'}
+      ${s.items.filter(i => i.k === 'q' || i.k === 'a').map(i => i.k === 'q' ? `<div class="qa"><div class="q">❓ ${esc(i.text)}</div>` : `<div>💡 ${runsHtml(i.runs).replace(/^<b>Gợi ý trả lời:<\/b>\s*/, '')}</div></div>`).join('')}</div>`;
+  }
+  const dbs = m.db;
+  const callers = m.callers.map(c => {
+    if (c.from.endsWith('.InitializeComponent')) { const fc = c.from.split('.')[0]; return `<li>🖱 Sự kiện <b>${esc(c.event)}</b> của màn hình <a href="#/form/${fc}">${fc}</a> <a class="hint" href="${fHref((D.forms[fc] || {}).designer, c.line)}">(Designer dòng ${c.line})</a></li>`; }
+    const f = M[c.from]; return f ? `<li>${badge(f.layer)} ${mLink(c.from)} <a class="hint" href="${fHref(f.file, c.line)}">(${esc(f.file)}:${c.line})</a>${c.event ? ' gắn sự kiện ' + esc(c.event) : ''}</li>` : '';
+  }).join('');
+  V.innerHTML = `
+    <div class="meta">${badge(m.layer)} <span>${m.kind === 'prop' ? 'Thuộc tính' : m.kind === 'ctor' ? 'Hàm khởi tạo' : 'Hàm'} của lớp ${FORMCLS.has(m.cls) ? `<a href="#/form/${m.cls}">${m.cls}</a>` : `<b>${m.cls}</b>`}</span> ${ownerTag(m.cls)} · <a href="${fHref(m.file, m.start)}">${esc(m.file)} dòng ${m.start}–${m.end}</a>${m.usesDb ? ' · 🗄 có dùng MyDbContext' : ''}</div>
+    <h2 class="ti mono" style="font-size:21px">${esc(short(id))}</h2>
+    <div class="mono hint" style="margin:2px 0 10px">${esc(m.sig)}</div>
+    ${m.desc ? `<div class="card soft">📝 <b>Hàm này làm gì:</b> ${esc(m.desc)}</div>` : ''}
+    ${ml.length ? `<div class="card">🖱 Đây là hàm xử lý sự kiện: ${ml.map(z => `<b>${esc(z.ctrl)}.${esc(z.ev)}</b>${z.text ? ' (“' + esc(z.text) + '”)' : ''} trên <a href="#/form/${z.form}">${z.form}</a>`).join('; ')}</div>` : ''}
+    <h3>🧭 Đường đi từ lúc chạy chương trình tới hàm này</h3>
+    ${paths.length ? paths.map(pathHtml).join('') : '<p class="hint">Không tìm được đường gọi từ Program.Main (có thể là hàm tiện ích chưa được dùng, hoặc được gọi gián tiếp).</p>'}
+    ${docH ? '<h3>📘 Giải thích trong file Word</h3>' + docH : ''}
+    <h3>💻 Code (${m.end - m.docStart + 1} dòng)</h3>
+    ${codeBlock(m.file, m.docStart, m.end)}
+    ${(m.steps || []).length > 1 ? `<h3>📊 Sơ đồ luồng của hàm này <button class="lsgo" data-ls="m|${id}">🎓 Học hàm này (bài giảng)</button></h3>${flowSvg(flowNodes(id, '▶ Bắt đầu ' + m.name + '()'))}` : ''}
+    <h3>⬇ Hàm này làm gì, theo từng bước</h3>
+    ${stepsHtml(id)}
+    <h3>⬆ Được gọi từ</h3>
+    ${callers ? `<ul class="lst">${callers}</ul>` : '<p class="empty">Không có nơi nào gọi trực tiếp.</p>'}
+    ${dbs.length ? `<h3>🗄 Truy vấn CSDL trong hàm này</h3>
+      <table class="tb"><tr><th>Dòng</th><th>Bảng</th><th>Toán tử LINQ / EF</th><th>Ý nghĩa (SQL tương ứng)</th></tr>
+      ${dbs.map(d => `<tr><td><a href="#/m/${encodeURIComponent(id)}" onclick="event.preventDefault();document.getElementById('L${d.line}').scrollIntoView({block:'center'})">${d.line}</a></td><td>${d.table ? `<a href="#/table/${d.table}" style="color:var(--DB);font-weight:600">${d.table}</a>` : '—'}</td><td>${opsHtml(d.ops)}</td><td>${d.ops.map(o => OPS[o] ? `<div><code>${o}</code> → <b>${esc(OPS[o][0])}</b> ${esc(OPS[o][1])}</div>` : '').join('')}</td></tr>`).join('')}</table>
+      <p class="hint">Câu LINQ nhiều dòng: dòng có <code>db.Tên_bảng</code> được đánh dấu; các toán tử nối tiếp ở dòng dưới (.Where, .OrderBy, .ToList…) nằm cùng câu lệnh — xem trong khung code.</p>` : ''}`;
+}
+
+function pageFile(file, line) {
+  const lines = D.files[file]; if (!lines) { V.innerHTML = 'Không có file'; return; }
+  const mem = D.members.filter(m => m.file === file && !m.auto);
+  const isDesigner = file.endsWith('.Designer.cs');
+  V.innerHTML = `<div class="meta">${badge(file.endsWith('.sql') ? 'DB' : (file.split('/')[0] === 'Forms' ? 'Form' : file.split('/')[0] === 'Services' ? 'Service' : file.split('/')[0] === 'Utils' ? 'Utils' : file.split('/')[0] === 'Models' ? 'Model' : file.split('/')[0] === 'DTO' ? 'DTO' : 'App'))} ${lines.length} dòng</div>
+    <h2 class="ti mono" style="font-size:20px">📄 ${esc(file)}</h2>
+    ${isDesigner ? '<p class="hint">File này do Visual Studio tự sinh khi kéo thả control trong cửa sổ Design. Các dòng <code>… += …</code> là nơi gắn sự kiện với hàm xử lý.</p>' : ''}
+    ${mem.length ? `<div class="card"><b>Các hàm trong file:</b> ${mem.map(m => `<a class="chip" href="${mHref(m.id)}">${esc(m.name)}</a>`).join('')}</div>` : ''}
+    ${codeBlock(file, 1, lines.length, {hl: line ? [line, line] : null})}`;
+  if (line) setTimeout(() => { const r = document.getElementById('L' + line); if (r) r.scrollIntoView({block: 'center'}); }, 30);
+}
+
+function pageTable(t) {
+  const T = D.tables[t]; if (!T) { V.innerHTML = 'Không có bảng'; return; }
+  const list = ids => ids.length ? `<ul class="lst">${ids.map(id => { const m = M[id]; const ls = m.db.filter(d => d.table === t); return `<li>${badge(m.layer)} ${mLink(id)} ${ls.map(d => opsHtml(d.ops)).join(' ')} <span class="hint">${esc(m.file)}:${ls.map(d => d.line).join(', ')}</span></li>`; }).join('')}</ul>` : '<p class="empty">Không có.</p>';
+  const mw = (T.maybeWrite || []).filter(x => !T.writers.includes(x));
+  V.innerHTML = `<div class="meta">${badge('DB')} Bảng trong SQL Server · ánh xạ sang lớp <b>${T.model}</b> qua <a href="${fHref('Models/MyDbContext.cs', 1)}">MyDbContext</a>.${esc(t)}</div>
+  <h2 class="ti">🗄 Bảng ${esc(t)}</h2>
+  <div class="cols"><div><h3>Câu lệnh tạo bảng (SQL)</h3>${T.sqlStart ? codeBlock('Database/QuanLyKhachSan.sql', T.sqlStart, T.sqlEnd) : ''}</div>
+  <div><h3>Lớp Model tương ứng (C#)</h3>${T.modelFile ? codeBlock(T.modelFile, 1, D.files[T.modelFile].length) : ''}<p class="hint">Mỗi thuộc tính của lớp ứng với một cột cùng tên. <code>[Table("${esc(t)}")]</code> cho EF Core biết tên bảng, <code>[Key]</code> đánh dấu khóa chính.</p></div></div>
+  <h3>✏️ Hàm thêm/xóa trực tiếp (Add / Remove)</h3>${list(T.writers)}
+  ${mw.length ? `<h3>🔁 Hàm đọc dòng lên, sửa thuộc tính rồi <code>SaveChanges</code> (UPDATE)</h3>${list(mw)}` : ''}
+  <h3>👁 Hàm đọc dữ liệu từ bảng</h3>${list(T.readers.filter(x => !T.writers.includes(x) && !mw.includes(x)))}`;
+}
+
+function pageChapter(ci) {
+  const c = D.doc[ci];
+  V.innerHTML = `<div class="meta">📘 Nội dung lấy từ file Word, code hiển thị là code hiện tại${c.cls && FORMCLS.has(c.cls) ? ` · <a href="#/form/${c.cls}">mở trang màn hình ${c.cls}</a>` : ''}</div><h2 class="ti">${esc(c.title)}</h2>` + c.sections.map((s, si) => docSection(ci, si)).join('');
+}
+
+/* ---------- cây bên trái ---------- */
+function treeHtml(nodes) {
+  return '<ul class="t">' + nodes.map(n => {
+    const kids = n.children && n.children.length;
+    return `<li class="${kids && !n.open ? 'closed' : ''}"><div class="tn" ${n.h ? `data-h="${esc(n.h)}"` : ''}><span class="tg">${kids ? (n.open ? '▼' : '▶') : ''}</span><span class="lb">${n.label}</span></div>${kids ? treeHtml(n.children) : ''}</li>`;
+  }).join('') + '</ul>';
+}
+function featureTree() {
+  const main = D.forms.FormMain; const byN = {}; main.controls.forEach(c => byN[c.name] = c);
+  const formNode = (cls, seen = new Set()) => {
+    const kids = [];
+    if (seen.has(cls)) return {label: `🪟 ${cls}`, h: '#/form/' + cls};
+    const s2 = new Set(seen); s2.add(cls);
+    for (const x of actionsOf(cls).map(a => ({id: a.id, title: a.titles[0]}))) {
+      const m = M[x.id]; if (!m) continue;
+      const sub = [];
+      for (const c of m.calls) if (c.kind === 'new' && FORMCLS.has(c.cls) && c.cls !== cls) sub.push(formNode(c.cls, s2));
+      kids.push({label: `${esc(x.title)}`, h: mHref(x.id), children: sub});
+    }
+    return {label: `🪟 <b>${esc(formTitle(cls))}</b> <small>${cls}</small>`, h: '#/form/' + cls, children: kids};
+  };
+  const menuItem = name => {
+    const c = byN[name]; if (!c || c.type === 'ToolStripSeparator') return null;
+    const ev = c.events.find(e => e.event === 'Click');
+    const text = unq(c.props.Text || name);
+    if (c.children.length) return {label: `📂 ${esc(text)}`, children: c.children.map(menuItem).filter(Boolean), open: true};
+    if (!ev || !ev.target) return {label: esc(text)};
+    const m = M[ev.target];
+    const fm = m.calls.find(k => k.kind === 'new' && FORMCLS.has(k.cls));
+    if (fm) { const n = formNode(fm.cls); n.label = `${esc(text)} <small>→ ${fm.cls}</small>`; return n; }
+    return {label: `${esc(text)} <small>→ ${esc(ev.handler)}</small>`, h: mHref(ev.target)};
+  };
+  const menu = (byN.mnuChinh ? byN.mnuChinh.children : []).map(menuItem).filter(Boolean);
+  const tools = (byN.tsNhanh ? byN.tsNhanh.children : []).map(menuItem).filter(Boolean);
+  return [
+    ...(WHO ? [{label: `⭐ <b>Phần của ${esc(WHO.ten)}</b>`, h: '#/', open: true, children: WHO.form.map(c => ({label: `🪟 ${esc(formTitle(c))} <small>${c}</small>`, h: '#/form/' + c}))}] : []),
+    {label: WHO ? '🏠 <b>Lộ trình học</b>' : '🏠 <b>Tổng quan kiến trúc</b>', h: '#/'},
+    {label: '🚀 <b>Khởi động chương trình</b>', open: true, children: [
+      {label: '<span class="mono">Program.Main</span>', h: mHref('Program.Main')},
+      formNode('FormLogin'),
+      Object.assign(formNode('FormMain'), {children: [{label: '<span class="mono">FormMain_Load</span> <small>(phân quyền, mở sơ đồ phòng)</small>', h: mHref('FormMain.FormMain_Load')}, {label: '<span class="mono">PhanQuyen</span> <small>ẩn menu theo vai trò</small>', h: mHref('FormMain.PhanQuyen')}, {label: '<span class="mono">MoManHinh</span> <small>nhúng màn hình vào giữa</small>', h: mHref('FormMain.MoManHinh')}]})]},
+    {label: '☰ <b>Thanh menu</b>', open: true, children: menu},
+    {label: '⚡ <b>Thanh công cụ nhanh</b>', children: tools}
+  ];
+}
+function fileTree() {
+  const groups = {};
+  for (const f of Object.keys(D.files)) { const g = f.includes('/') ? f.split('/')[0] : '(gốc)'; (groups[g] = groups[g] || []).push(f); }
+  const order = ['(gốc)', 'Forms', 'Services', 'Utils', 'Models', 'DTO', 'Database'];
+  return order.filter(g => groups[g]).map(g => ({label: `📁 <b>${g}</b> <small>${groups[g].length}</small>`, open: g !== 'Forms', children: groups[g].map(f => {
+    const mem = D.members.filter(m => m.file === f && !m.auto && !/^(Dispose|InitializeComponent)$/.test(m.name));
+    return {label: `📄 ${esc(f.split('/').pop())}`, h: fHref(f), children: mem.map(m => ({label: `<span class="mono" style="font-size:12.5px">${esc(m.name)}</span>${m.db.length ? ' 🗄' : ''}`, h: mHref(m.id)}))};
+  })}));
+}
+function dbTree() {
+  return [{label: '🔌 <b>MyDbContext</b> <small>(cổng vào CSDL)</small>', h: fHref('Models/MyDbContext.cs', 1)},
+    {label: '📜 <b>Script tạo CSDL</b>', h: fHref('Database/QuanLyKhachSan.sql', 1)},
+    {label: '🗄 <b>Các bảng</b>', open: true, children: Object.values(D.tables).map(t => ({label: `${t.name} <small>${t.model} · ${new Set([...t.readers, ...t.writers]).size} hàm dùng</small>`, h: '#/table/' + t.name}))}];
+}
+function docTree() { return D.doc.map((c, i) => ({label: esc(c.title), h: '#/ch/' + i})); }
+const TREES = {cn: featureTree, file: fileTree, db: dbTree, doc: docTree};
+let curTab = 'cn';
+function renderTree() { document.getElementById('tree').innerHTML = treeHtml(TREES[curTab]()); setCur(location.hash || '#/'); }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { curTab = b.dataset.t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); renderTree(); });
+document.getElementById('tree').addEventListener('click', e => {
+  const tn = e.target.closest('.tn'); if (!tn) return;
+  const li = tn.parentElement; const tg = tn.querySelector('.tg');
+  if (e.target.closest('.tg') || !tn.dataset.h) { if (li.querySelector(':scope>ul')) { li.classList.toggle('closed'); tg.textContent = li.classList.contains('closed') ? '▶' : '▼'; } return; }
+  location.hash = tn.dataset.h;
+});
+
+/* ---------- tìm kiếm ---------- */
+const IDX = [];
+FORMCLS.forEach(c => IDX.push({k: 'Form', t: c + ' ' + formTitle(c), h: '#/form/' + c, l: '🪟 ' + c, d: formTitle(c)}));
+D.members.forEach(m => { if (!m.auto && !/^(Dispose|InitializeComponent)$/.test(m.name)) IDX.push({k: m.layer, t: m.id + ' ' + m.sig, h: mHref(m.id), l: short(m.id), d: m.file + ':' + m.start}); });
+Object.values(D.tables).forEach(t => IDX.push({k: 'DB', t: 'bảng ' + t.name + ' ' + t.model, h: '#/table/' + t.name, l: 'Bảng ' + t.name, d: t.model}));
+Object.values(D.forms).forEach(f => f.controls.forEach(c => IDX.push({k: 'Form', t: f.cls + '.' + c.name + ' ' + unq(c.props.Text || ''), h: c.events[0] && c.events[0].target ? mHref(c.events[0].target) : fHref(f.designer, c.line), l: f.cls + '.' + c.name, d: c.type + (c.props.Text ? ' ' + unq(c.props.Text) : '')})));
+Object.keys(D.files).forEach(f => IDX.push({k: 'App', t: f, h: fHref(f), l: '📄 ' + f, d: D.files[f].length + ' dòng'}));
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+IDX.forEach(x => x.f = fold(x.t));
+const sIn = document.getElementById('search'), sRes = document.getElementById('results');
+let sSel = 0;
+sIn.addEventListener('input', () => {
+  const q = fold(sIn.value.trim()); if (!q) { sRes.style.display = 'none'; return; }
+  const words = q.split(/\s+/);
+  const r = IDX.filter(x => words.every(w => x.f.includes(w))).sort((a, b) => (a.l.length - b.l.length)).slice(0, 40);
+  sSel = 0;
+  sRes.innerHTML = r.map((x, i) => `<a href="${x.h}" class="${i === 0 ? 'on' : ''}"><span class="rk b-${x.k}">${LAYER_NAME[x.k] || x.k}</span><span class="mono">${esc(x.l)}</span><span class="rd">${esc(x.d)}</span></a>`).join('') || '<a>Không tìm thấy</a>';
+  sRes.style.display = 'block';
+});
+sIn.addEventListener('keydown', e => {
+  const as = [...sRes.querySelectorAll('a[href]')]; if (!as.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); as[sSel].classList.remove('on'); sSel = (sSel + (e.key === 'ArrowDown' ? 1 : -1) + as.length) % as.length; as[sSel].classList.add('on'); as[sSel].scrollIntoView({block: 'nearest'}); }
+  if (e.key === 'Enter') { location.hash = as[sSel].getAttribute('href'); sRes.style.display = 'none'; sIn.blur(); }
+  if (e.key === 'Escape') sRes.style.display = 'none';
+});
+sRes.addEventListener('click', () => { sRes.style.display = 'none'; });
+document.addEventListener('click', e => { if (!e.target.closest('#searchBox')) sRes.style.display = 'none'; });
+
+/* ---------- điều hướng ---------- */
+function route() {
+  const h = location.hash || '#/';
+  const [p, qs] = h.slice(2).split('?');
+  const parts = p.split('/'); const kind = parts[0]; const arg = decodeURIComponent(parts.slice(1).join('/'));
+  const line = qs && +new URLSearchParams(qs).get('l');
+  if (kind === 'm') pageMember(arg);
+  else if (kind === 'form') pageForm(arg);
+  else if (kind === 'table') pageTable(arg);
+  else if (kind === 'file') pageFile(arg, line);
+  else if (kind === 'ch') pageChapter(+arg);
+  else if (WHO) pageWho();
+  else pageHome();
+  if (kind !== 'file' || !line) document.querySelector('main').scrollTop = 0;
+  setCur(h.split('?')[0]);
+}
+window.addEventListener('hashchange', route);
+renderTree(); route();
+</script>
+</body>
+</html>

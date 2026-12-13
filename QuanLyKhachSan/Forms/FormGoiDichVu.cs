@@ -5,7 +5,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Forms
 {
-    /// <summary>Ghi nhận dịch vụ khách sử dụng trong thời gian ở. Phụ trách: Đăng</summary>
+    /// <summary>Ghi nhận dịch vụ khách sử dụng trong thời gian ở.</summary>
     public partial class FormGoiDichVu : Form
     {
         private readonly DichVuService _service = new();

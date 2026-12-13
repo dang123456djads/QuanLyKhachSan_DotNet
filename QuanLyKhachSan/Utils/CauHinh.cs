@@ -4,7 +4,6 @@ namespace QuanLyKhachSan.Utils
 {
     /// <summary>
     /// Đọc chuỗi kết nối từ file appsettings.json (nằm cạnh file .exe).
-    /// Phụ trách: Đăng
     /// </summary>
     public static class CauHinh
     {

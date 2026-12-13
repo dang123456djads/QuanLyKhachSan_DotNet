@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace QuanLyKhachSan.DTO
 {
-    // ----- Đăng: doanh thu -----
+    // ----- Doanh thu -----
     public class DoanhThuThangDTO
     {
         [DisplayName("Tháng")] public int Thang { get; set; }
@@ -20,7 +20,7 @@ namespace QuanLyKhachSan.DTO
         [DisplayName("Doanh thu")] public decimal DoanhThu { get; set; }
     }
 
-    // ----- Nguyên: phòng -----
+    // ----- Phòng -----
     public class ThongKeLoaiPhongDTO
     {
         [DisplayName("Loại phòng")] public string TenLoai { get; set; } = "";
@@ -31,7 +31,7 @@ namespace QuanLyKhachSan.DTO
         [DisplayName("Công suất (%)")] public double CongSuat { get; set; }
     }
 
-    // ----- Khánh: khách hàng -----
+    // ----- Khách hàng -----
     public class TopKhachHangDTO
     {
         [DisplayName("Họ tên")] public string HoTen { get; set; } = "";

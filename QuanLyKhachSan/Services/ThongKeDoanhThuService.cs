@@ -5,7 +5,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Thống kê doanh thu theo tháng và dịch vụ bán chạy.
-    /// Phụ trách: Đăng
     /// </summary>
     public class ThongKeDoanhThuService
     {

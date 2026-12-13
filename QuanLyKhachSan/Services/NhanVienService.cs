@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Đăng nhập và quản lý nhân viên.
-    /// Phụ trách: Đăng
     /// </summary>
     public class NhanVienService
     {

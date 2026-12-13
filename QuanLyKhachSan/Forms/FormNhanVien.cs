@@ -5,7 +5,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Forms
 {
-    /// <summary>Quản lý nhân viên / tài khoản (chỉ Quản lý). Phụ trách: Đăng</summary>
+    /// <summary>Quản lý nhân viên / tài khoản (chỉ Quản lý).</summary>
     public partial class FormNhanVien : Form
     {
         private readonly NhanVienService _service = new();

@@ -4,7 +4,6 @@ namespace QuanLyKhachSan.Forms
 {
     /// <summary>
     /// Màn hình chính: menu điều hướng, phân quyền, nhúng các màn hình chức năng vào giữa.
-    /// Phụ trách: Đăng (mỗi bạn tự thêm menu cho màn hình của mình)
     /// </summary>
     public partial class FormMain : Form
     {

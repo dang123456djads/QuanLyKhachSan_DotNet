@@ -2,7 +2,6 @@ namespace QuanLyKhachSan.Utils
 {
     /// <summary>
     /// Định dạng giao diện dùng chung cho các DataGridView để bố cục nhất quán.
-    /// Phụ trách: Nguyên
     /// </summary>
     public static class GiaoDien
     {

@@ -1,9 +1,6 @@
 namespace QuanLyKhachSan.Utils
 {
     // Các mã trạng thái / vai trò lưu trong CSDL (khớp với ràng buộc CHECK trong QuanLyKhachSan.sql).
-    // Code dùng hằng số thay vì gõ chuỗi trực tiếp: gõ sai tên hằng thì trình biên dịch báo lỗi ngay,
-    // còn gõ sai chuỗi "DaDat" thì chương trình vẫn chạy nhưng lọc ra kết quả sai.
-    // Lớp HienThi bên dưới đổi các mã này sang chữ tiếng Việt để hiển thị.
 
     /// <summary>Trạng thái phòng (cột Phong.TrangThai).</summary>
     public static class TTPhong

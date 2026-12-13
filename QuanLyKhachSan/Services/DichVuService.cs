@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Quản lý dịch vụ và ghi nhận khách gọi dịch vụ trong thời gian ở.
-    /// Phụ trách: Đăng
     /// </summary>
     public class DichVuService
     {

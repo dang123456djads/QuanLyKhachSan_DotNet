@@ -2,9 +2,6 @@ using System.ComponentModel;
 
 namespace QuanLyKhachSan.DTO
 {
-    // ===== Phụ trách: Nguyên =====
-    // DTO = lớp chỉ dùng để hiển thị lên DataGridView. [DisplayName] là tiêu đề cột,
-    // [Browsable(false)] là cột ẩn (vẫn dùng được trong code).
 
     public class LoaiPhongDTO
     {

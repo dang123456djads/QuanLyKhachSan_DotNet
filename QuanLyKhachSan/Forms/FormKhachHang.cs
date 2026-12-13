@@ -8,7 +8,6 @@ namespace QuanLyKhachSan.Forms
     /// <summary>
     /// Quản lý khách hàng: thêm/sửa/xóa, tìm theo tên/CCCD/SĐT + quốc tịch, sắp xếp.
     /// Form này cũng được mở dạng hộp thoại từ màn hình Đặt phòng (nút "Khách mới").
-    /// Phụ trách: Khánh
     /// </summary>
     public partial class FormKhachHang : Form
     {

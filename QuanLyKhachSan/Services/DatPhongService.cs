@@ -7,7 +7,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Nghiệp vụ Đặt phòng -> Nhận phòng -> (Hủy). Theo dõi trạng thái phiếu đặt.
-    /// Phụ trách: Khánh
     /// </summary>
     public class DatPhongService
     {
@@ -55,7 +54,7 @@ namespace QuanLyKhachSan.Services
             return ds;
         }
 
-        /// <summary>Các phiếu đang có khách ở (phần Trả phòng của Đăng gọi hàm này).</summary>
+        /// <summary>Các phiếu đang có khách ở.</summary>
         public List<DatPhongDTO> LayDangO()
         {
             return LayDanhSach(TTDatPhong.DaNhan);
@@ -81,7 +80,7 @@ namespace QuanLyKhachSan.Services
 
             using var tran = db.Database.BeginTransaction();
 
-            // Gọi sang phần của Nguyên: kiểm tra lại các phòng đã chọn còn trống không
+            // Kiểm tra lại các phòng đã chọn còn trống không
             List<int> phongCon = PhongService.TimPhongTrong(db, tu, den).Select(p => p.MaPhong).ToList();
             foreach (int maPhong in dsMaPhong)
             {

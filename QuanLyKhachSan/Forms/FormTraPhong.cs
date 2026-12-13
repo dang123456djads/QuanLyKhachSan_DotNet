@@ -7,8 +7,7 @@ namespace QuanLyKhachSan.Forms
 {
     /// <summary>
     /// Trả phòng: xem hóa đơn tạm tính, áp giảm giá, thanh toán (transaction), in hóa đơn.
-    /// Danh sách khách đang ở lấy từ DatPhongService của Khánh.
-    /// Phụ trách: Đăng
+    /// Danh sách khách đang ở lấy từ DatPhongService.
     /// </summary>
     public partial class FormTraPhong : Form
     {
@@ -36,7 +35,6 @@ namespace QuanLyKhachSan.Forms
         {
             try
             {
-                // Gọi sang phần của Khánh
                 dgvDangO.DataSource = new DatPhongService().LayDangO();
                 // Ẩn bớt các cột không cần xem khi trả phòng
                 string[] cacCotAn = { "SDT", "NgayNhan", "SoDem", "TienCoc", "TrangThai", "ThoiGianDat", "GhiChu" };

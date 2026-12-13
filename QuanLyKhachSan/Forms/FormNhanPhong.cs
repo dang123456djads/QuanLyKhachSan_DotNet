@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Forms
 {
     /// <summary>
     /// Theo dõi phiếu đặt phòng theo trạng thái; nhận phòng (check-in) và hủy phiếu.
-    /// Phụ trách: Khánh
     /// </summary>
     public partial class FormNhanPhong : Form
     {

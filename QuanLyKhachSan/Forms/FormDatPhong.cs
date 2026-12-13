@@ -6,9 +6,8 @@ using QuanLyKhachSan.Utils;
 namespace QuanLyKhachSan.Forms
 {
     /// <summary>
-    /// Đặt phòng: chọn khách, khoảng ngày, tìm phòng trống (gọi PhongService của Nguyên),
+    /// Đặt phòng: chọn khách, khoảng ngày, tìm phòng trống (gọi PhongService),
     /// chọn 1 hoặc nhiều phòng, nhập tiền cọc rồi lưu phiếu.
-    /// Phụ trách: Khánh
     /// </summary>
     public partial class FormDatPhong : Form
     {
@@ -82,7 +81,6 @@ namespace QuanLyKhachSan.Forms
             {
                 int? maLoai = cboLoaiPhong.SelectedValue is int ma && ma > 0 ? ma : null;
 
-                // Gọi sang phần của Nguyên
                 _dsPhongTrong = _phongService.TimPhongTrong(dtpNgayNhan.Value, dtpNgayTra.Value, maLoai, (int)numSoNguoi.Value);
                 dgvPhongTrong.DataSource = _dsPhongTrong;
 

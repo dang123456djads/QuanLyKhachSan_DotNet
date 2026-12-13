@@ -4,7 +4,6 @@ namespace QuanLyKhachSan.Utils
 {
     /// <summary>
     /// Các hộp thoại thông báo dùng chung (thành công, cảnh báo, lỗi, xác nhận).
-    /// Phụ trách: Đăng
     /// </summary>
     public static class ThongBao
     {

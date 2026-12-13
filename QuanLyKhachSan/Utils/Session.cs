@@ -4,7 +4,6 @@ namespace QuanLyKhachSan.Utils
 {
     /// <summary>
     /// Lưu nhân viên đang đăng nhập để phân quyền và ghi người lập phiếu/hóa đơn.
-    /// Phụ trách: Đăng
     /// </summary>
     public static class Session
     {

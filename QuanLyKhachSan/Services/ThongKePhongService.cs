@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Thống kê theo loại phòng: lượt thuê, số đêm, doanh thu, công suất phòng.
-    /// Phụ trách: Nguyên
     /// </summary>
     public class ThongKePhongService
     {

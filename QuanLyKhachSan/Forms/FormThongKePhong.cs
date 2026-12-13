@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Forms
 {
     /// <summary>
     /// Thống kê theo loại phòng: lượt thuê, số đêm, doanh thu, công suất.
-    /// Phụ trách: Nguyên
     /// </summary>
     public partial class FormThongKePhong : Form
     {

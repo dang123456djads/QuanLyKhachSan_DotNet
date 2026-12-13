@@ -6,7 +6,6 @@ namespace QuanLyKhachSan.Services
 {
     /// <summary>
     /// Thống kê khách hàng: top khách chi tiêu nhiều, lượt đặt/hủy theo tháng.
-    /// Phụ trách: Khánh
     /// </summary>
     public class ThongKeKhachHangService
     {

@@ -5,7 +5,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Forms
 {
-    /// <summary>Quản lý danh mục dịch vụ. Phụ trách: Đăng</summary>
+    /// <summary>Quản lý danh mục dịch vụ.</summary>
     public partial class FormDichVu : Form
     {
         private readonly DichVuService _service = new();

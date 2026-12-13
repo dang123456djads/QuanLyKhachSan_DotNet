@@ -3,7 +3,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Forms
 {
-    /// <summary>Đổi mật khẩu tài khoản đang đăng nhập. Phụ trách: Đăng</summary>
+    /// <summary>Đổi mật khẩu tài khoản đang đăng nhập.</summary>
     public partial class FormDoiMatKhau : Form
     {
         public FormDoiMatKhau()

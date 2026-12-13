@@ -5,7 +5,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Forms
 {
-    /// <summary>Quản lý loại phòng. Phụ trách: Nguyên</summary>
+    /// <summary>Quản lý loại phòng.</summary>
     public partial class FormLoaiPhong : Form
     {
         private readonly LoaiPhongService _service = new();

@@ -4,8 +4,7 @@ using QuanLyKhachSan.Utils;
 
 namespace QuanLyKhachSan.Models
 {
-    // Phụ trách: Nguyên
-    [Table("Phong")] //Tên trùng với tên table trong csdl (giống mẫu ItemPhongBan của thầy)
+    [Table("Phong")]
     public class ItemPhong
     {
         [Key]

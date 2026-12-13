@@ -7,7 +7,6 @@ namespace QuanLyKhachSan.Forms
 {
     /// <summary>
     /// Quản lý phòng (dữ liệu chính): thêm/sửa/xóa, lọc, sắp xếp, phân trang.
-    /// Phụ trách: Nguyên
     /// </summary>
     public partial class FormPhong : Form
     {

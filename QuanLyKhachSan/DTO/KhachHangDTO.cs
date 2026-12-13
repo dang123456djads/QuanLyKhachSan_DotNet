@@ -2,7 +2,6 @@ using System.ComponentModel;
 
 namespace QuanLyKhachSan.DTO
 {
-    // ===== Phụ trách: Khánh =====
 
     public class KhachHangDTO
     {
